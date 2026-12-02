@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #fe5102;
+  --color-brand-dark: #d94400;
+  --color-brand-50: #fff4ee;
+  --color-brand-100: #ffe3d4;
+  --color-navy: #055587;
+  --color-navy-50: #eef5fa;
+  --color-ink: #181617;
+  --color-muted: #5b5f66;
+  --color-line: #e7e8ea;
+  --color-surface: #f7f8fa;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-ink antialiased;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+@keyframes float-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-float-dot {
+  animation: float-dot 5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 90s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-dot,
+  .animate-spin-slow {
+    animation: none;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "pro-gps-web",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @protrack/web",
+    "build": "npm run build -w @protrack/web",
+    "start": "npm run start -w @protrack/web",
+    "lint": "npm run lint -w @protrack/web"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
