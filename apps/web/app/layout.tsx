@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/jost";
 import "./globals.css";
 import { JsonLd } from "@/components/json-ld";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { organizationJsonLd, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -79,6 +80,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <JsonLd data={organizationJsonLd} />
+        <ScrollToTop />
         {children}
       </body>
     </html>

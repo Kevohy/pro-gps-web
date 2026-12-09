@@ -64,13 +64,11 @@ const slides: Slide[] = [
   },
 ];
 
-const INTERVAL = 6000;
+const INTERVAL = 5000;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  // user-controlled pause (WCAG 2.2.2): stops auto-advance until pressed again
-  const [stopped, setStopped] = useState(false);
   const count = slides.length;
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [height, setHeight] = useState<number | undefined>();
@@ -80,11 +78,11 @@ export function Hero() {
   const go = useCallback((i: number) => setIndex((i + count) % count), [count]);
 
   useEffect(() => {
-    if (paused || stopped) return;
+    if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL);
     return () => clearTimeout(t);
-  }, [index, paused, stopped, count]);
+  }, [index, paused, count]);
 
   // Every slide uses the first slide's height, so the page never jumps
   // when the slider changes slide.
@@ -420,24 +418,6 @@ export function Hero() {
       </button>
 
       <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-0.5">
-        <button
-          type="button"
-          onClick={() => setStopped((v) => !v)}
-          aria-label={stopped ? "Play slideshow" : "Pause slideshow"}
-          className="mr-1 flex h-11 w-11 items-center justify-center rounded-full text-white"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/40 backdrop-blur">
-            {stopped ? (
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-                <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-              </svg>
-            )}
-          </span>
-        </button>
         {slides.map((s, i) => (
           <button
             key={s.image}
