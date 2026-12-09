@@ -1,16 +1,16 @@
+import { SiteHeader } from "@/components/site-header";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
-import { Solutions } from "@/components/solutions";
 import { SiteFooter } from "@/components/site-footer";
 import { BackToTop } from "@/components/back-to-top";
 
 export default function HomePage() {
   return (
     <>
-      <main>
+      <SiteHeader />
+      <main id="main" tabIndex={-1}>
         <Hero />
         <About />
-        <Solutions />
       </main>
       <SiteFooter />
       <BackToTop />
