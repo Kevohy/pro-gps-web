@@ -1,7 +1,14 @@
-import { Phone, Mail, MapPin } from "lucide-react";
-import { contact, socials } from "@/lib/site";
+import Link from "next/link";
+import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
+import { contact, resources, socials } from "@/lib/site";
 
 const iconCls = "h-[18px] w-[18px]";
+
+const quickLinks = [
+  { label: "Home", href: "/" },
+  { label: "Personal Tracking", href: "/personal" },
+  { label: "Help Center", href: "/help" },
+];
 
 const socialLinks = [
   {
@@ -67,39 +74,44 @@ function StoreBadge({
   return (
     <a
       href={href}
-      className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-2.5 transition-colors hover:border-ink/30"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white px-3 py-1.5 transition-colors hover:border-gold"
     >
-      {icon}
+      <span className="text-ink">{icon}</span>
       <span className="leading-tight">
         <span className="block text-[11px] text-muted">{top}</span>
-        <span className="block text-lg font-semibold text-ink">{bottom}</span>
+        <span className="block text-base font-semibold text-ink">{bottom}</span>
       </span>
     </a>
   );
 }
 
-export function SiteFooter() {
+/** hideBusiness: leave out the business link (used on the 404 page for personal buyers). */
+export function SiteFooter({
+  hideBusiness = false,
+}: { hideBusiness?: boolean } = {}) {
   const year = new Date().getFullYear();
 
   return (
     <footer
       id="contact"
-      className="border-t border-line bg-white"
+      className="scroll-mt-4 bg-navy text-white"
       aria-labelledby="footer-title"
     >
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 sm:py-16 md:grid-cols-2 lg:py-20">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:px-8 sm:py-9 lg:grid-cols-[1.3fr_0.8fr_1fr_1.3fr] lg:gap-8 lg:py-10">
+        <div className="col-span-2 lg:col-span-1">
           <p id="footer-title" className="text-3xl font-extrabold text-brand">
             PROTRACK
           </p>
-          <p className="mt-5 text-lg text-ink">
+          <p className="mt-3 text-base text-white">
             Professional GPS Tracking Solution Provider
           </p>
-          <p className="mt-2 text-lg font-bold text-brand">
+          <p className="mt-1 text-base font-bold text-gold">
             Make GPS Business Simple
           </p>
 
-          <ul className="mt-7 flex flex-wrap gap-3">
+          <ul className="mt-5 flex flex-wrap gap-2.5">
             {socialLinks.map((s) => (
               <li key={s.label}>
                 <a
@@ -107,18 +119,82 @@ export function SiteFooter() {
                   aria-label={s.label}
                   target={s.href.startsWith("http") ? "_blank" : undefined}
                   rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-ink transition-colors hover:border-brand hover:bg-brand hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:border-gold hover:bg-gold hover:text-ink"
                 >
                   {s.icon}
                 </a>
               </li>
             ))}
           </ul>
+        </div>
 
-          <p className="mt-12 text-sm font-bold uppercase tracking-[0.2em] text-ink">
-            Download our app
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+            Quick links
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <ul className="mt-2 text-base">
+            {quickLinks
+              .map((l) => (
+                <li key={l.label}>
+                  <Link
+                    href={l.href}
+                    className="flex min-h-11 items-center text-white/85 hover:text-gold"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+            Resources
+          </p>
+          <ul className="mt-2 text-base">
+            {resources.map((r) => (
+              <li key={r.label}>
+                <a
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 text-white/85 hover:text-gold"
+                >
+                  {r.label}
+                  <ExternalLink className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="col-span-2 lg:col-span-1">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+            Get in touch
+          </p>
+          <ul className="mt-2 text-base">
+            <li>
+              <a href={`tel:${contact.phoneHref}`} className="flex min-h-11 items-center gap-3 text-white/85 hover:text-gold">
+                <Phone className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+                {contact.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${contact.email}`} className="flex min-h-11 items-center gap-3 text-[15px] text-white/85 hover:text-gold">
+                <Mail className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+                {contact.email}
+              </a>
+            </li>
+            <li className="flex items-center gap-3 text-white/85">
+              <MapPin className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+              {contact.location}
+            </li>
+          </ul>
+
+          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-gold">
+            Get the app
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
             <StoreBadge
               href={socials.appStore}
               top="Download on the"
@@ -144,39 +220,11 @@ export function SiteFooter() {
             />
           </div>
         </div>
-
-        <div className="md:justify-self-end">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-ink">
-            Get in touch
-          </p>
-          <ul className="mt-6 space-y-5 text-lg">
-            <li>
-              <a href={`tel:${contact.phoneHref}`} className="flex items-center gap-3 text-ink/80 hover:text-brand">
-                <Phone className="h-5 w-5 shrink-0 text-brand" aria-hidden />
-                {contact.phone}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className="flex items-center gap-3 break-all text-ink/80 hover:text-brand">
-                <Mail className="h-5 w-5 shrink-0 text-brand" aria-hidden />
-                {contact.email}
-              </a>
-            </li>
-            <li className="flex items-center gap-3 text-ink/80">
-              <MapPin className="h-5 w-5 shrink-0 text-brand" aria-hidden />
-              {contact.location}
-            </li>
-          </ul>
-        </div>
       </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-col gap-4 border-t border-line py-7 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-t border-white/15 py-5 text-sm text-white/70">
           <p>© {year} Protrack GPS. All rights reserved.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-brand">Privacy Policy</a>
-            <a href="#" className="hover:text-brand">Terms of Service</a>
-          </div>
         </div>
       </div>
     </footer>

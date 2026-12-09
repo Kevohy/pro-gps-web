@@ -6,11 +6,17 @@ export const contact = {
   location: "Nairobi, Kenya",
 };
 
+export const navLinks = [
+  { label: "Help Center", href: "/help" },
+  { label: "Buy for Personal Use", href: "/personal" },
+  { label: "Buy for Business Use", href: "/gps-supplier" },
+];
+
 export const solutions = [
-  { label: "Telematics Platform", href: "#solutions" },
-  { label: "GPS Trackers", href: "#solutions" },
-  { label: "Asset Tracking", href: "#solutions" },
-  { label: "Fleet Management", href: "#solutions" },
+  { label: "Telematics Platform", href: "/gps-supplier#tracking-platform" },
+  { label: "GPS Trackers", href: "/gps-trackers" },
+  { label: "Asset Tracking", href: "/gps-trackers#products" },
+  { label: "Fleet Management", href: "/gps-supplier" },
 ];
 
 export const stats = [
@@ -25,6 +31,14 @@ export const socials = {
   instagram: "#",
   linkedin: "#",
   youtube: "#",
-  appStore: "#",
-  googlePlay: "#",
+  appStore: "https://apps.apple.com/us/app/protrack-gps/id974137774",
+  googlePlay: "https://play.google.com/store/apps/details?id=com.itrybrand.tracker",
 };
+
+export const resources = [
+  { label: "API Documentation", href: "https://www.protrack365.com/api.jsp" },
+  {
+    label: "Supported Devices",
+    href: "https://www.protrack365.com/supportlist/devicelist.html",
+  },
+];

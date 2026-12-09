@@ -1,35 +1,70 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/jost";
 import "./globals.css";
+import { JsonLd } from "@/components/json-ld";
+import { organizationJsonLd, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://protrackgps.co.ke"),
+  metadataBase: new URL(siteUrl),
+  applicationName: siteName,
   title: {
-    default: "Protrack GPS | Professional GPS Tracking Solutions",
+    default: "Protrack GPS | GPS Trackers and Vehicle Tracking in Kenya",
     template: "%s | Protrack GPS",
   },
   description:
-    "Protrack GPS provides GPS trackers, fleet management, asset tracking and a cloud telematics platform, backed by 24/7 support. Based in Nairobi, Kenya.",
+    "Car GPS trackers in Kenya from KSh 6,999 with free installation, a free tracking app and 24/7 support. Fleet tracking and IoT SIM cards from Protrack GPS.",
   keywords: [
-    "GPS tracking Kenya",
-    "fleet management",
-    "vehicle tracker",
-    "asset tracking",
-    "telematics platform",
+    "Protrack GPS",
     "Protrack",
+    "GPS tracker Kenya",
+    "car tracker Kenya",
+    "vehicle tracking Kenya",
+    "car tracking Nairobi",
+    "GPS tracker price in Kenya",
+    "fleet management Kenya",
+    "IoT SIM card Kenya",
+    "GPS supplier Kenya",
   ],
+  category: "technology",
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    siteName: "Protrack GPS",
-    title: "Protrack GPS | Professional GPS Tracking Solutions",
+    siteName,
+    locale: "en_KE",
+    url: "/",
+    title: "Protrack GPS | GPS Trackers and Vehicle Tracking in Kenya",
     description:
-      "GPS trackers, fleet management and asset tracking with 24/7 support.",
-    url: "https://protrackgps.co.ke",
+      "Car GPS trackers from KSh 6,999 with free installation, a free tracking app and 24/7 support across Kenya.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Protrack GPS | GPS Trackers and Vehicle Tracking in Kenya",
+    description:
+      "Car GPS trackers from KSh 6,999 with free installation and a free tracking app.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  // Paste the codes from Google Search Console and Bing Webmaster Tools into .env.local (see README).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#101a2e",
   width: "device-width",
   initialScale: 1,
 };
@@ -38,8 +73,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en-KE">
+      <body>
+        <a href="#main" className="skip-link">
+          Skip to main content
+        </a>
+        <JsonLd data={organizationJsonLd} />
+        {children}
+      </body>
     </html>
   );
 }

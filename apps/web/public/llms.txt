@@ -1,0 +1,29 @@
+# Protrack GPS
+
+> Protrack GPS is a GPS tracking company in Nairobi, Kenya. It sells car GPS trackers with free installation and a free mobile tracking app, supplies GPS trackers and IoT SIM cards to businesses, and runs the Protrack365 tracking platform. Website: https://protrackgps.co.ke
+
+## Key facts
+
+- Location: Nairobi, Kenya. Serves Kenya and East Africa.
+- Contact: WhatsApp and phone +254 740 599 395, email info@protrackgps.co.ke
+- Personal car tracker plans (one-time price, free installation):
+  - Basic: KSh 6,999. Airtime KSh 30 per month, yearly renewal KSh 1,000.
+  - Standard: KSh 8,999. No airtime needed, yearly renewal KSh 2,000.
+  - Premium: KSh 12,000. Airtime KSh 30 per month, no yearly renewal. Adds voice monitoring, SOS button and fuel and power cut-off.
+- All plans include live tracking, remote engine cut-off, geo-fence alerts, route playback, mileage reports, multi-phone access, offline data storage and 24/7 support.
+- Tracking app: Protrack GPS app for Android and iPhone, and the web platform at https://www.protrack365.com
+- After-sales support (renewals, offline trackers, account recovery) is handled by the supplier or dealer who installed the tracker.
+
+## Pages
+
+- [Home](https://protrackgps.co.ke/): Overview of Protrack GPS.
+- [Personal Tracking](https://protrackgps.co.ke/personal): Car GPS tracker plans and prices for private vehicle owners.
+- [GPS Trackers](https://protrackgps.co.ke/gps-trackers): Tracker products (VT08F vehicle tracker, VT03SF 4G asset tracker, OBD6F OBD tracker) and use cases for cars, cargo, school buses and e-scooters.
+- [GPS Supplier](https://protrackgps.co.ke/gps-supplier): Program for dealers, resellers, monitoring centers and brand owners who want to start a GPS tracking business, with factory pricing and white label options.
+- [IoT SIM Card](https://protrackgps.co.ke/iot-sim-card): IoT M2M SIM cards with automatic roaming and 2G, 3G and 4G data plans for GPS trackers.
+- [Help Center](https://protrackgps.co.ke/help): Frequently asked questions about installation, the app, offline trackers and renewals.
+
+## Developer resources
+
+- [Supported devices](https://www.protrack365.com/supportlist/devicelist.html): Trackers compatible with the Protrack365 platform.
+- [API documentation](https://www.protrack365.com/api.jsp): Protrack365 platform API.
