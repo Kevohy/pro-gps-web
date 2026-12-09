@@ -157,15 +157,9 @@ export function SupplierHero() {
         className={`${wrap} grid gap-6 py-6 sm:py-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12 lg:py-10`}
       >
         <div className="lg:col-start-1 lg:row-start-1">
-          <p
-            className="anim-fade-up text-sm font-bold uppercase tracking-wider text-brand"
-            style={delay(40)}
-          >
-            GPS Supplier Program
-          </p>
           <h1
             id="supplier-title"
-            className="anim-fade-up mt-2 text-[clamp(1.85rem,7.6vw,3.4rem)] font-bold leading-[1.06] tracking-tight text-ink"
+            className="anim-fade-up text-[clamp(1.85rem,7.6vw,3.4rem)] font-bold leading-[1.06] tracking-tight text-ink"
             style={delay(100)}
           >
             Start your GPS tracking business{" "}
@@ -183,13 +177,13 @@ export function SupplierHero() {
 
         <div className="anim-globe-in relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Image
-            src="/images/gps-supplier-hero.webp"
+            src="/images/gps-supplier-hero-v3.webp"
             alt="Two business partners shaking hands on a rooftop overlooking Nairobi traffic at night"
-            width={935}
-            height={508}
+            width={1536}
+            height={1024}
             priority
             sizes="(max-width: 1024px) 100vw, 600px"
-            className="h-auto w-full rounded-2xl border border-line object-cover sm:rounded-3xl"
+            className="aspect-[3/2] h-auto w-full rounded-2xl border border-line object-cover sm:rounded-3xl lg:aspect-[4/3]"
           />
           <div className="absolute bottom-3 left-3 right-3 grid grid-cols-3 gap-2 rounded-2xl bg-white/95 p-2.5 shadow-lg ring-1 ring-line backdrop-blur sm:bottom-4 sm:left-4 sm:right-auto sm:gap-5 sm:px-5 sm:py-3">
             {stats.map((s) => (
@@ -267,7 +261,7 @@ export function SupplierModels() {
           {partnerModels.map((m, i) => (
             <li
               key={m.title}
-              className="card reveal group flex flex-col overflow-hidden"
+              className="card reveal group flex flex-col overflow-hidden p-0"
               style={delay(i * 100)}
             >
               <div className="relative">
@@ -277,12 +271,6 @@ export function SupplierModels() {
                   icon={m.icon}
                   tint={m.tint.split(" ")[0]}
                 />
-                <span className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-brand shadow-sm ring-1 ring-line">
-                  0{i + 1}
-                </span>
-                <span className="absolute right-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand shadow-sm ring-1 ring-line">
-                  {m.label}
-                </span>
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="flex items-center gap-3">
@@ -348,15 +336,15 @@ export function SupplierOneStop() {
         </div>
 
         <div
-          className="reveal grid gap-4 sm:grid-cols-[1.15fr_1fr] sm:items-center"
+          className="reveal grid gap-4 sm:grid-cols-[1.3fr_1fr] sm:items-center"
           style={delay(120)}
         >
           <Image
-            src="/images/gps-supplier-platform.webp"
+            src="/images/supplier-platform-v4.webp"
             alt="Protrack tracking platform on a monitor and phone, with two GPS trackers and an M2M 2G 3G 4G SIM card"
-            width={500}
-            height={400}
-            sizes="(max-width: 640px) 92vw, 320px"
+            width={1484}
+            height={963}
+            sizes="(max-width: 640px) 92vw, 360px"
             className="mx-auto h-auto w-full max-w-[420px]"
           />
           <div
@@ -426,10 +414,10 @@ export function SupplierCustom() {
         </div>
         <div className="reveal" style={delay(140)}>
           <Image
-            src="/images/gps-supplier-custom.webp"
+            src="/images/supplier-custom-v2.webp"
             alt="Custom GPS projects for cars, motorcycles, school buses, bicycles, trucks, fuel tankers, children and pets, shown on a white label tracking platform with your logo"
-            width={809}
-            height={410}
+            width={1489}
+            height={803}
             sizes="(max-width: 1024px) 100vw, 600px"
             className="mx-auto h-auto w-full max-w-[640px]"
           />
@@ -453,7 +441,7 @@ export function SupplierProducts() {
         <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2 md:gap-5">
           <article
             id="gps-trackers"
-            className="card reveal group flex flex-col overflow-hidden"
+            className="card reveal group flex flex-col overflow-hidden p-0"
           >
             <ImageSlot
               src={supplierImages.hardware}
@@ -497,7 +485,7 @@ export function SupplierProducts() {
           </article>
           <article
             id="tracking-platform"
-            className="card reveal group scroll-mt-6 flex flex-col overflow-hidden"
+            className="card reveal group scroll-mt-6 flex flex-col overflow-hidden p-0"
             style={delay(100)}
           >
             <ImageSlot

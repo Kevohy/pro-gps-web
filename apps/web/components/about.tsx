@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wrench, House, Box, ArrowRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { contact, stats } from "@/lib/site";
+import { stats } from "@/lib/site";
 
 type Card = {
   id?: string;
@@ -33,7 +33,7 @@ const cards: Card[] = [
     title: "Business Cooperation",
     body: "Discover Protrack's latest products, or OEM/ODM your own GPS tracking hardware and platform tailored to your brand, wherever you do business.",
     cta: "Explore Business Solutions",
-    href: `mailto:${contact.email}?subject=${encodeURIComponent("Business cooperation enquiry")}`,
+    href: "/gps-supplier",
   },
 ];
 

@@ -4,11 +4,11 @@
  * While a slot is null, a branded placeholder is shown instead.
  */
 export const supplierImages = {
-  monitor: null as string | null, // 1200 x 800, monitoring room
-  dealer: null as string | null, // 1200 x 800, dealer meeting a client
-  brand: null as string | null, // 1200 x 800, branded product or shop
-  hardware: null as string | null, // 1200 x 800, GPS trackers / installation
-  software: null as string | null, // 1200 x 800, platform on laptop and phone
+  monitor: "/images/supplier-monitor.webp" as string | null, // 1200 x 800, monitoring room
+  dealer: "/images/supplier-dealer.webp" as string | null, // 1200 x 800, dealer meeting a client
+  brand: "/images/supplier-brand.webp" as string | null, // 1200 x 800, branded product or shop
+  hardware: "/images/supplier-hardware.webp" as string | null, // 1200 x 800, GPS trackers / installation
+  software: "/images/supplier-software.webp" as string | null, // 1200 x 800, platform on laptop and phone
 };
 
 export const partnerModels = [
