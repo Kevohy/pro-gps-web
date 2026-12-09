@@ -102,11 +102,9 @@ export const customTags = [
 ];
 
 export const hardwareUses = [
-  "Vehicle anti-theft",
   "Car rental",
   "Fleet management",
   "Logistics",
-  "Engineering vehicles",
   "Bus fleets",
 ];
 export const softwareBrands = ["Coban", "Teltonika", "Concox", "Queclink"];

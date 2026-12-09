@@ -212,11 +212,11 @@ export function TrackersProducts() {
                 <h3 className="card-title mt-0.5">
                   {p.name}
                 </h3>
-                <ul className="mt-3 mb-5 flex flex-wrap gap-2">
+                <ul className="mt-3 mb-5 grid grid-cols-2 gap-2">
                   {p.tags.map((t) => (
                     <li
                       key={t}
-                      className="rounded-full bg-brand-50 px-3 py-1 text-[13px] font-semibold text-brand ring-1 ring-brand/15"
+                      className="chip"
                     >
                       {t}
                     </li>

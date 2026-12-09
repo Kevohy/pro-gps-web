@@ -79,15 +79,16 @@ function SectionHead({
   );
 }
 
-function Tags({ items }: { items: string[] }) {
+function Tags({ items, wide = false }: { items: string[]; wide?: boolean }) {
   return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map((t) => (
+    <ul
+      className={`grid grid-cols-2 gap-2 ${wide ? "min-[420px]:grid-cols-4" : ""}`}
+    >
+      {items.map((t, i) => (
         <li
           key={t}
-          className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm font-medium text-ink ring-1 ring-line"
+          className={`chip ${items.length % 2 === 1 && i === items.length - 1 && !wide ? "col-span-2" : ""}`}
         >
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand" />
           {t}
         </li>
       ))}
@@ -409,7 +410,7 @@ export function SupplierCustom() {
             <span className="text-brand">software and hardware</span>
           </SectionHead>
           <div className="reveal mt-5" style={delay(100)}>
-            <Tags items={customTags} />
+            <Tags items={customTags} wide />
           </div>
         </div>
         <div className="reveal" style={delay(140)}>
@@ -467,12 +468,12 @@ export function SupplierProducts() {
               </div>
               <p className="desc mt-4">
                 From personal vehicles to full fleets, our GPS trackers cover
-                cars, motorcycles, trucks, logistics, engineering equipment,
+                cars, motorcycles, trucks, logistics,
                 school buses and more, at factory direct prices with OEM
                 options.
               </p>
               <div className="mt-5">
-                <Tags items={hardwareUses} />
+                <Tags items={hardwareUses} wide />
               </div>
               <a
                 href="/gps-trackers"
@@ -519,7 +520,7 @@ export function SupplierProducts() {
                 {softwareBrands.map((b) => (
                   <span
                     key={b}
-                    className="flex min-h-11 items-center justify-center rounded-xl bg-surface px-2 text-sm font-semibold text-ink ring-1 ring-line"
+                    className="chip"
                   >
                     {b}
                   </span>
