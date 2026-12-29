@@ -7,6 +7,22 @@
 const env = process.env;
 const isProd = env.NODE_ENV === "production";
 
+/**
+ * A yes/no setting. "1"/"true" = on, "0"/"false" = off (any case, spaces ignored),
+ * empty or missing = the default. Anything else is invalid: `valid` is false and
+ * configProblems() stops the API from starting.
+ */
+export function parseFlag(raw: string | undefined, fallback: boolean): { value: boolean; valid: boolean } {
+  const v = (raw ?? "").trim().toLowerCase();
+  if (v === "") return { value: fallback, valid: true };
+  if (v === "1" || v === "true") return { value: true, valid: true };
+  if (v === "0" || v === "false") return { value: false, valid: true };
+  return { value: fallback, valid: false };
+}
+// Two-step sign-in for the administrator: on by default in production. An invalid value
+// keeps it ON (fail closed) for anything that runs without checking configProblems().
+const mfaFlag = parseFlag(env.MFA_REQUIRED, isProd);
+
 const list = (v: string | undefined) => (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const trimSlash = (s: string) => s.replace(/\/+$/, "");
 
@@ -53,7 +69,7 @@ export const config = {
   adminOrigins: list(env.ADMIN_ORIGINS).length ? list(env.ADMIN_ORIGINS) : list(env.ALLOWED_ORIGINS).length ? list(env.ALLOWED_ORIGINS) : [trimSlash(env.PUBLIC_SITE_URL || "http://localhost:3007")],
   /** Roles that must use a second sign-in step (authenticator app). */
   /** Two-step sign-in is required for the administrator in production (MFA_REQUIRED=0 turns it off). */
-  mfaRequired: (env.MFA_REQUIRED || (isProd ? "1" : "0")) === "1",
+  mfaRequired: mfaFlag.valid ? mfaFlag.value : true,
   /** Minutes after signing in during which sensitive actions need no password re-entry. */
   reauthMinutes: Number(env.REAUTH_MINUTES || 10),
 
@@ -92,6 +108,7 @@ const HOSTNAME = /^[a-z\d]([a-z\d.-]*[a-z\d])?$/i;
 export function configProblems(): string[] {
   const p: string[] = [];
   if (!config.databaseUrl) p.push("DATABASE_URL is missing");
+  if (!mfaFlag.valid) p.push("MFA_REQUIRED must be 1, true, 0 or false (or empty for the default: on in production)");
   if (isProd && config.trackingSecret.length < 32) p.push("TRACKING_SECRET must be at least 32 random characters");
   if (isProd && !/^https:\/\//.test(config.siteUrl)) p.push("PUBLIC_SITE_URL must start with https://");
   if (isProd && config.mail.transport !== "smtp") p.push("MAIL_TRANSPORT must be smtp in production");

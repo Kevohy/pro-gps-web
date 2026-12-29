@@ -143,7 +143,7 @@ Nothing here is switched on by itself. Each item is off or safe until you set it
 |---|---|---|---|
 | api | `ADMIN_ORIGINS` | no | `https://console.protrackgps.co.ke`. Admin requests are accepted only from this address. |
 | web | `ADMIN_HOST` | no | `console.protrackgps.co.ke`. `/admin` then exists only on that address and returns 404 on the public site. Leave empty until the console address works. |
-| api | `MFA_REQUIRED` | no | `1` (default in production) means the administrator must use an authenticator app. Set it up **before** going live, or sign-in is refused. |
+| api | `MFA_REQUIRED` | no | `1` or `true` (default in production when empty) means the administrator must use an authenticator app; `0` or `false` turns it off. Any other value stops the API from starting. Set it up **before** going live, or sign-in is refused. |
 | api | `REAUTH_MINUTES` | no | How long after signing in money and price actions work without re-entering the password. Default 10. |
 | api | `TURNSTILE_SECRET_KEY` | **yes** | Cloudflare Turnstile secret. Set together with the web site key, never one without the other. |
 | api | `TURNSTILE_HOSTNAMES` | no | `protrackgps.co.ke` |
