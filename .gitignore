@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .next/
+# Separate local build folder (NEXT_DIST_DIR), generated output only.
+apps/web/.next-share/
 out/
 .env
 .env.*
