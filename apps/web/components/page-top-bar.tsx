@@ -5,5 +5,5 @@ import { SiteHeader } from "@/components/site-header";
 export function PageTopBar({
   hideBusiness: _hideBusiness,
 }: { hideBusiness?: boolean } = {}) {
-  return <SiteHeader solid />;
+  return <SiteHeader />;
 }

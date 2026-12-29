@@ -1,23 +1,27 @@
 export const useCases = [
   {
+    id: "vehicle-tracking",
     image: "/images/trackers-use-vehicle.webp",
     alt: "Technicians fitting a hidden GPS tracker under a car's dashboard",
     title: "Vehicle GPS Tracker",
     body: "Protect your fleet against theft, vandalism and accidents with live location and remote engine cut-off.",
   },
   {
+    id: "cargo-tracking",
     image: "/images/trackers-use-cargo.webp",
     alt: "Compact GPS tracker placed among boxes in a cargo shipment",
     title: "Cargo GPS Tracker",
     body: "Safeguard your shipments with reliable location and condition monitoring from pickup to delivery.",
   },
   {
+    id: "school-bus-tracking",
     image: "/images/trackers-use-bus.webp",
     alt: "Technician installing a GPS tracker in a vehicle",
     title: "School Bus Tracker",
     body: "Ensure student safety with real-time location and route monitoring that parents and schools can trust.",
   },
   {
+    id: "scooter-tracking",
     image: "/images/trackers-use-scooter.webp",
     alt: "GPS tracker hidden inside an electric scooter",
     title: "E-scooter GPS Tracker",

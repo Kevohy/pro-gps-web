@@ -29,7 +29,7 @@ export function PlansPicker() {
                 onClick={() => setActive(p.id)}
                 className={`relative flex min-h-[92px] flex-col items-center justify-center rounded-2xl border-2 px-1 pt-3 pb-2.5 leading-tight transition-all active:scale-95 ${
                   on
-                    ? "border-brand bg-brand text-ink shadow-[0_12px_28px_-12px_rgba(255,147,0,0.75)]"
+                    ? "border-brand bg-brand text-ink shadow-[0_12px_28px_-12px_rgba(241,141,29,0.75)]"
                     : "border-line bg-white text-ink shadow-sm hover:border-brand/60"
                 }`}
               >

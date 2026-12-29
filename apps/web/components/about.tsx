@@ -51,7 +51,7 @@ export function About() {
             className="text-3xl font-semibold leading-tight text-ink sm:text-4xl lg:text-5xl"
           >
             Powering Smart Tracking{" "}
-            <span className="block text-brand">Around the World</span>
+            <span className="block text-brand-dark">Around the World</span>
           </h2>
           <div className="desc mt-6 space-y-5">
             <p>
@@ -77,7 +77,7 @@ export function About() {
                 <dt className="mt-1 text-xs text-muted sm:text-sm">
                   {s.label}
                 </dt>
-                <dd className="text-2xl font-bold text-brand sm:text-4xl">
+                <dd className="text-2xl font-bold text-brand-dark sm:text-4xl">
                   {s.value}
                 </dd>
               </div>

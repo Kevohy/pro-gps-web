@@ -1,0 +1,11 @@
+# Never let settings files into an image: Dokploy may write a .env file before building.
+**/.env
+**/.env.*
+
+.git
+.claude
+**/node_modules
+**/.next
+**/.next-share
+**/*.tsbuildinfo
+*.md

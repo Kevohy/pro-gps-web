@@ -68,7 +68,7 @@ function SimCard({
 }) {
   return (
     <div
-      className={`aspect-[1.58] rounded-[22px] bg-gradient-to-br from-[#ffb347] via-brand to-[#e07b00] p-[7%] text-white shadow-[0_30px_60px_-25px_rgba(255,147,0,0.7)] [clip-path:polygon(0_0,84%_0,100%_25%,100%_100%,0_100%)] ${className}`}
+      className={`aspect-[1.58] rounded-[22px] bg-gradient-to-br from-[#ffb347] via-brand to-[#e07b00] p-[7%] text-white shadow-[0_30px_60px_-25px_rgba(241,141,29,0.7)] [clip-path:polygon(0_0,84%_0,100%_25%,100%_100%,0_100%)] ${className}`}
       style={style}
       aria-hidden
     >

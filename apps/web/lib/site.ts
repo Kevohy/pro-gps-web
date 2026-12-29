@@ -6,19 +6,6 @@ export const contact = {
   location: "Nairobi, Kenya",
 };
 
-export const navLinks = [
-  { label: "Help Center", href: "/help" },
-  { label: "Buy for Personal Use", href: "/personal" },
-  { label: "Buy for Business Use", href: "/gps-supplier" },
-];
-
-export const solutions = [
-  { label: "Telematics Platform", href: "/gps-supplier#tracking-platform" },
-  { label: "GPS Trackers", href: "/gps-trackers" },
-  { label: "Asset Tracking", href: "/gps-trackers#products" },
-  { label: "Fleet Management", href: "/gps-supplier" },
-];
-
 export const stats = [
   { value: "3M+", label: "Devices Deployed" },
   { value: "15+", label: "Years of Innovation" },

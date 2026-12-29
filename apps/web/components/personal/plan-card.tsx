@@ -18,7 +18,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
     <article
       className={`relative flex h-full flex-col rounded-3xl border bg-white p-5 min-[400px]:p-6 sm:p-7 ${
         pop
-          ? "border-2 border-brand shadow-[0_24px_60px_-32px_rgba(255,147,0,0.55)]"
+          ? "border-2 border-brand shadow-[0_24px_60px_-32px_rgba(241,141,29,0.55)]"
           : "border-line"
       }`}
     >

@@ -237,7 +237,7 @@ export function HelpCenter() {
                     }}
                     className={`group flex h-full w-full items-center gap-4 rounded-2xl border bg-white p-4 text-left transition-all active:scale-[0.98] lg:flex-col lg:gap-0 lg:px-4 lg:py-6 lg:text-center ${
                       active
-                        ? "border-brand shadow-[0_14px_34px_-18px_rgba(255,147,0,0.55)]"
+                        ? "border-brand shadow-[0_14px_34px_-18px_rgba(241,141,29,0.55)]"
                         : "border-line hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_14px_34px_-20px_rgba(16,24,40,0.25)]"
                     }`}
                   >
@@ -314,7 +314,7 @@ export function HelpCenter() {
                     key={f.id}
                     id={`item-${f.id}`}
                     className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-white transition-shadow ${
-                      open ? "border-brand/40 shadow-[0_14px_34px_-22px_rgba(255,147,0,0.55)]" : "border-line"
+                      open ? "border-brand/40 shadow-[0_14px_34px_-22px_rgba(241,141,29,0.55)]" : "border-line"
                     }`}
                   >
                     <h3>

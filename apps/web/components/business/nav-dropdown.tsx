@@ -20,7 +20,7 @@ export function NavItemRow({
   const inner = (
     <>
       <span
-        className={`flex shrink-0 items-center justify-center bg-surface ring-1 ring-line ${box}`}
+        className={`flex shrink-0 items-center justify-center bg-[#f7f8fa] ring-1 ring-line ${box}`}
       >
         <Image src={item.icon} alt="" width={44} height={44} className={img} />
       </span>
@@ -66,14 +66,9 @@ export function NavItemRow({
 export function NavDropdown({
   label,
   items,
-  align = "center",
-  dark = false,
 }: {
   label: string;
   items: NavItem[];
-  align?: "center" | "right";
-  /** Light text for use on the dark header. */
-  dark?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -110,12 +105,10 @@ export function NavDropdown({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={id}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold transition-colors ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold xl:px-4 transition-colors ${
           open
-            ? "bg-gold text-ink"
-            : dark
-              ? "text-white/90 hover:bg-white/10"
-              : "text-ink hover:text-brand"
+            ? "text-brand"
+            : "text-white hover:text-brand"
         }`}
       >
         {label}
@@ -126,7 +119,7 @@ export function NavDropdown({
       </button>
       <div
         id={id}
-        className={`absolute top-full w-[380px] pt-3 transition-all duration-200 ${align === "right" ? "right-0" : "left-1/2 -translate-x-1/2"} ${
+        className={`absolute top-full left-1/2 w-[380px] -translate-x-1/2 pt-3 transition-all duration-200 ${
           open ? "visible opacity-100" : "invisible -translate-y-1 opacity-0"
         }`}
       >

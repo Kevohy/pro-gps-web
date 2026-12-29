@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Check, MessageCircle, ArrowRight, Globe } from "lucide-react";
-import { PhoneMockup } from "@/components/personal/phone-mockup";
+import { TrackingPanels } from "@/components/tracking-panels";
 import { PlansPicker } from "@/components/personal/plans-picker";
 import { advantages, steps, whatsapp } from "@/lib/personal";
 import { socials } from "@/lib/site";
@@ -32,41 +32,47 @@ function SectionTitle({ id, children, sub }: { id: string; children: React.React
 }
 
 /* ---------- Hero ---------- */
+/** Description on the left, highway photo on the right. Phones and tablets: title, photo, then text.
+ *  The empty 1fr rows keep the title and text centred beside the photo. */
 export function PersonalHero() {
   return (
     <section aria-labelledby="personal-title" className="overflow-hidden">
-      <div className={`${wrap} grid gap-5 py-5 text-left sm:py-7 lg:grid-cols-[1.4fr_1fr] lg:gap-x-8 lg:gap-y-0 lg:py-8`}>
+      <div className={`${wrap} grid gap-4 py-5 text-left sm:gap-6 sm:py-7 lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-12 lg:gap-y-0 lg:py-10`}>
         <h1
           id="personal-title"
-          className="anim-fade-up text-[clamp(1.7rem,7.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink lg:col-start-1 lg:row-start-1 lg:self-end"
+          className="anim-fade-up lg:col-start-1 lg:row-start-2 text-[clamp(1.7rem,7.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink lg:text-[clamp(2.2rem,3.7vw,3.2rem)]"
           style={delay(100)}
         >
           Track Your Personal Vehicle <span className="text-brand">Anytime, Anywhere</span>
         </h1>
 
-        <div className="anim-globe-in relative mx-auto w-full max-w-[152px] min-[400px]:max-w-[168px] sm:max-w-[184px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[200px] lg:self-center">
-          <div aria-hidden className="absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle,var(--color-brand-50),transparent_70%)]" />
-          <PhoneMockup priority />
+        <div
+          data-dark
+          className="relative isolate aspect-[16/10] overflow-hidden rounded-2xl bg-navy md:aspect-[2/1] lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center lg:aspect-[4/3]"
+        >
+          <Image
+            src="/slides/trackers-bg-v2.webp"
+            alt="Motorbike, truck and car on a Nairobi highway with live tracking details above them"
+            fill
+            priority
+            sizes="(min-width: 1024px) 900px, (min-width: 640px) 100vw, 120vw"
+            className="-z-20 object-cover object-[22%_50%]"
+          />
+          <TrackingPanels compact />
         </div>
 
-        <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
-          <p className="lead anim-fade-up sm:hidden" style={delay(200)}>
-            The Protrack GPS app is the app of choice for car tracking among businesses and individuals, with{" "}
-            <strong className="font-semibold text-ink">more than 1 million happy users</strong>. Our GPS
-            trackers keep your cars, motorcycles and trucks safe and secure, and our monitoring apps give you
-            full control to track your vehicles anytime, anywhere.
-          </p>
-          <p className="lead anim-fade-up hidden max-w-2xl sm:block lg:mt-4" style={delay(200)}>
+        <div className="lg:col-start-1 lg:row-start-3">
+          <p className="lead anim-fade-up hidden sm:block lg:mt-4" style={delay(200)}>
             Protect what matters most. Real-time GPS tracking for your car, pet or loved ones, with remote
             engine cut-off, geo-fence alerts and a free mobile app, right in the palm of your hand.
           </p>
-          <p className="anim-fade-up mt-3 hidden max-w-2xl leading-relaxed text-black sm:block sm:text-base" style={delay(260)}>
+          <p className="anim-fade-up text-base sm:mt-3 leading-relaxed text-black" style={delay(260)}>
             The Protrack GPS app is the app of choice for car tracking among businesses and individuals, with{" "}
             <strong className="font-semibold text-ink">more than 1 million happy users</strong>. Our GPS
             trackers keep your cars, motorcycles and trucks safe and secure, and our monitoring apps give you
             full control to track your vehicles anytime, anywhere.
           </p>
-          <ul className="anim-fade-up mt-4 hidden max-w-md sm:flex flex-wrap justify-start gap-x-4 gap-y-1.5 text-[15px] text-black" style={delay(320)}>
+          <ul className="anim-fade-up mt-4 hidden flex-wrap justify-start gap-x-4 gap-y-1.5 text-[15px] text-black sm:flex" style={delay(320)}>
             {["Free installation", "Free mobile app", "24/7 support"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-brand" aria-hidden />

@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
+/* Phones held sideways: very little height, so layouts can tighten up. */
+@custom-variant short (@media (max-height: 480px) and (max-width: 1023px));
+
 @theme {
   --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #ff9300;
-  --color-gold: #ff9300;
-  --color-brand-dark: #b35f00; /* amber text on white: 4.6:1 (AA) */
+  --color-brand: #f18d1d;
+  --color-gold: #f18d1d;
+  --color-brand-dark: #f18d1d; /* same orange as the logo */
   --color-brand-50: #fff4e5;
   --color-brand-100: #ffe2b8;
   --color-navy: #101a2e;
@@ -112,6 +115,63 @@ html:has(header.sticky) {
   scroll-padding-top: 5rem;
 }
 
+/* ===== Dark mode (html.dark, set by ThemeToggle) =====
+   Swaps the palette. Sections that are always dark (slider, footer) and
+   orange buttons keep their normal colours. */
+.dark {
+  color-scheme: dark;
+  --color-ink: #eef2f8;
+  --color-black: #c6cfdd;
+  --color-muted: #a3aec0;
+  --color-line: #2a3650;
+  --color-surface: #0b1220;
+  --color-brand-50: #2c2213;
+  --color-brand-100: #4a3617;
+  --color-sky-50: #12283a;
+  --color-amber-50: #2c2413;
+  --color-orange-50: #2e2114;
+  --color-rose-50: #331b24;
+  --color-violet-50: #241f3d;
+  --color-emerald-50: #11291f;
+}
+.dark body {
+  background: #0f172a;
+}
+.dark #mobile-menu {
+  background: #000;
+}
+.dark :is(.bg-white, .bg-white\/95, .card, .btn-secondary):not([data-dark] *, footer *) {
+  background-color: #18233a;
+}
+.dark
+  :is(
+    [data-dark],
+    footer,
+    .bg-brand,
+    .bg-gold,
+    .btn-primary,
+    .skip-link,
+    .btn-secondary:hover,
+    .hover\:bg-brand:hover
+  ) {
+  --color-ink: #101a2e;
+  --color-black: #000;
+  --color-line: #e7e8ea;
+  --color-muted: #5b5f66;
+}
+.dark .btn-secondary:hover {
+  background-color: var(--color-brand);
+}
+.dark :is(.text-ink\/45, .text-ink\/50, .text-black\/45) {
+  color: var(--color-muted);
+}
+.dark .bg-ink {
+  --color-ink: #2a3a5c;
+}
+.dark .mix-blend-multiply {
+  mix-blend-mode: normal;
+}
+
 /* Visible keyboard focus everywhere (WCAG 2.4.7) */
 :focus-visible {
   outline: 3px solid var(--color-brand);
@@ -147,7 +207,7 @@ footer :focus-visible,
   }
   /* amber fill, dark text. Hover: navy fill, white text */
   .btn-primary {
-    @apply bg-brand text-ink shadow-[0_10px_30px_-12px_rgba(255,147,0,0.8)] hover:bg-ink hover:text-white;
+    @apply bg-brand text-ink shadow-[0_10px_30px_-12px_rgba(241,141,29,0.8)] hover:bg-ink hover:text-white;
   }
   /* outline. Hover: amber fill, dark text */
   .btn-secondary {

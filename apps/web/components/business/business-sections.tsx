@@ -262,7 +262,8 @@ export function SupplierModels() {
           {partnerModels.map((m, i) => (
             <li
               key={m.title}
-              className="card reveal group flex flex-col overflow-hidden p-0"
+              id={m.id}
+              className="card reveal group flex scroll-mt-4 flex-col overflow-hidden p-0"
               style={delay(i * 100)}
             >
               <div className="relative">

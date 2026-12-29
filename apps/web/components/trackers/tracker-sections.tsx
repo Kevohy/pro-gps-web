@@ -136,7 +136,8 @@ export function TrackersUseCases() {
           {useCases.map((u, i) => (
             <li
               key={u.title}
-              className="card reveal group grid overflow-hidden min-[520px]:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr]"
+              id={u.id}
+              className="card reveal group grid scroll-mt-4 overflow-hidden min-[520px]:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr]"
               style={delay(i * 80)}
             >
               <div className="relative aspect-[16/10] overflow-hidden min-[520px]:aspect-auto min-[520px]:h-full">

@@ -69,8 +69,8 @@ export default function PersonalPage() {
       <main id="main" tabIndex={-1}>
         <PersonalHero />
         <PersonalAdvantages />
-        <PersonalPlans />
         <PersonalSteps />
+        <PersonalPlans />
         <PersonalApp />
         <PersonalSupport />
       </main>

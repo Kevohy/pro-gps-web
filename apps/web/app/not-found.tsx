@@ -29,7 +29,7 @@ function LostRoute() {
       <path
         d="M-10 150 C40 150 60 110 110 112 S170 150 200 120"
         fill="none"
-        stroke="#FF9300"
+        stroke="#f18d1d"
         strokeWidth="5"
         strokeLinecap="round"
         strokeDasharray="2 12"
@@ -48,7 +48,7 @@ function LostRoute() {
         cy="112"
         r="7"
         fill="#fff"
-        stroke="#FF9300"
+        stroke="#f18d1d"
         strokeWidth="4"
       />
       <g transform="translate(216 108)">
@@ -63,7 +63,7 @@ function LostRoute() {
       <g transform="translate(246 18)">
         <path
           d="M24 0c13.3 0 24 10.6 24 23.7C48 41 24 66 24 66S0 41 0 23.7C0 10.6 10.7 0 24 0z"
-          fill="#FF9300"
+          fill="#f18d1d"
         />
         <circle cx="24" cy="23" r="13" fill="#fff" />
         <text
@@ -72,7 +72,7 @@ function LostRoute() {
           textAnchor="middle"
           fontSize="19"
           fontWeight="800"
-          fill="#FF9300"
+          fill="#f18d1d"
           fontFamily="inherit"
         >
           ?
@@ -96,7 +96,7 @@ function LostRoute() {
           fillOpacity="0.35"
           stroke="none"
         />
-        <path d="M-4 40 L40 -4" stroke="#FF9300" strokeOpacity="1" />
+        <path d="M-4 40 L40 -4" stroke="#f18d1d" strokeOpacity="1" />
       </g>
     </svg>
   );

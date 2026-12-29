@@ -16,6 +16,7 @@ export const partnerModels = [
     icon: "/icons/desktop-computer.svg",
     tint: "bg-sky-50 ring-sky-100",
     label: "Monitoring",
+    id: "monitor-center",
     slot: "monitor" as const,
     alt: "Protrack monitoring center with live vehicle tracking screens",
     title: "Monitor center",
@@ -26,6 +27,7 @@ export const partnerModels = [
     icon: "/icons/handshake.svg",
     tint: "bg-amber-50 ring-amber-100",
     label: "Dealership",
+    id: "dealers",
     slot: "dealer" as const,
     alt: "Protrack dealer meeting a customer to sell GPS trackers",
     title: "Dealer or reseller",
@@ -36,6 +38,7 @@ export const partnerModels = [
     icon: "/icons/label.svg",
     tint: "bg-rose-50 ring-rose-100",
     label: "OEM / Brand",
+    id: "brand-owners",
     slot: "brand" as const,
     alt: "GPS tracking products sold under a partner's own brand",
     title: "Brand owner",
@@ -138,8 +141,37 @@ export type NavItem = {
   sub: string;
 };
 
-/** Top bar menus, shown on the GPS Supplier page only. */
+/** Top bar menus, shown on every page. */
 export const navMenus: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Services",
+    items: [
+      {
+        href: "/personal",
+        icon: "/icons/automobile.svg",
+        title: "Personal Tracking",
+        sub: "Plans for your own vehicle",
+      },
+      {
+        href: "/gps-supplier",
+        icon: "/icons/briefcase.svg",
+        title: "Business GPS Supply",
+        sub: "For dealers, fleets and integrators",
+      },
+      {
+        href: "/gps-supplier#custom-title",
+        icon: "/icons/hammer-and-wrench.svg",
+        title: "Custom Projects",
+        sub: "Hardware and software for your needs",
+      },
+      {
+        href: "/help",
+        icon: "/icons/help-center-line.svg",
+        title: "Help & Support",
+        sub: "Get support and answers",
+      },
+    ],
+  },
   {
     label: "Products",
     items: [
@@ -164,8 +196,66 @@ export const navMenus: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
-    label: "Resources",
+    label: "Solutions",
     items: [
+      {
+        href: "/gps-supplier#monitor-center",
+        icon: "/icons/desktop-computer.svg",
+        title: "Monitor Center",
+        sub: "Run your own security service",
+      },
+      {
+        href: "/gps-supplier#dealers",
+        icon: "/icons/handshake.svg",
+        title: "Dealers & Resellers",
+        sub: "Sell trackers at factory prices",
+      },
+      {
+        href: "/gps-supplier#brand-owners",
+        icon: "/icons/label.svg",
+        title: "Brand Owners",
+        sub: "White label and OEM",
+      },
+    ],
+  },
+  {
+    label: "Industries",
+    items: [
+      {
+        href: "/gps-trackers#vehicle-tracking",
+        icon: "/icons/delivery-truck.svg",
+        title: "Vehicles & Fleets",
+        sub: "Live location and engine cut-off",
+      },
+      {
+        href: "/gps-trackers#cargo-tracking",
+        icon: "/icons/package.svg",
+        title: "Cargo & Logistics",
+        sub: "Follow shipments to delivery",
+      },
+      {
+        href: "/gps-trackers#school-bus-tracking",
+        icon: "/icons/bus.svg",
+        title: "School Buses",
+        sub: "Student safety and route monitoring",
+      },
+      {
+        href: "/gps-trackers#scooter-tracking",
+        icon: "/icons/kick-scooter.svg",
+        title: "E-scooters",
+        sub: "Theft protection for rental fleets",
+      },
+    ],
+  },
+  {
+    label: "About",
+    items: [
+      {
+        href: "/#about",
+        icon: "/icons/about-line.svg",
+        title: "About Protrack",
+        sub: "Who we are and what we do",
+      },
       {
         href: "/iot-sim-card#coverage",
         icon: "/icons/sim-coverage-line.svg",
@@ -185,23 +275,6 @@ export const navMenus: { label: string; items: NavItem[] }[] = [
         icon: "/icons/api-docs-line.svg",
         title: "API Documentation",
         sub: "Seamless system integration",
-      },
-      {
-        href: "/help",
-        icon: "/icons/help-center-line.svg",
-        title: "Help Center",
-        sub: "Get support and answers",
-      },
-    ],
-  },
-  {
-    label: "About",
-    items: [
-      {
-        href: "/#about",
-        icon: "/icons/about-line.svg",
-        title: "About Protrack",
-        sub: "Who we are and what we do",
       },
       {
         icon: "/icons/news-line.svg",
