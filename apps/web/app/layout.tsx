@@ -3,6 +3,7 @@ import "@fontsource-variable/jost";
 import "./globals.css";
 import { JsonLd } from "@/components/json-ld";
 import { ScrollToTop } from "@/components/scroll-to-top";
+import { ShopChrome } from "@/components/shop/shop-chrome";
 import { organizationJsonLd, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -99,6 +100,7 @@ export default function RootLayout({
         <JsonLd data={organizationJsonLd} />
         <ScrollToTop />
         {children}
+        <ShopChrome />
       </body>
     </html>
   );

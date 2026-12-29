@@ -1,0 +1,33 @@
+{
+  "name": "@protrack/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --env-file-if-exists=.env.local --watch src/main.ts",
+    "migrate": "node --env-file-if-exists=.env.local src/migrate-cli.ts",
+    "worker": "node --env-file-if-exists=.env.local src/main.ts worker",
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.ts",
+    "seed:dev": "node --env-file-if-exists=.env.local scripts/dev-seed.ts",
+    "email:check": "node --env-file-if-exists=.env.local scripts/email-check.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test --test-concurrency=1 \"test/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^4.13.28",
+    "nodemailer": "^10.6.11",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}

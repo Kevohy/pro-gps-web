@@ -21,6 +21,21 @@
   --color-brand-100: #ffdcaf;
   --color-inverse: #13243e;
   --color-action-hover: #ffa948;
+  --color-ok: #136c41;
+  --color-ok-bg: #e7f6ee;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  /* Status colours for order and booking badges. */
+  --color-warn: #8a4b00;
+  --color-warn-bg: #fff3d6;
+  --color-info: #1a5aa0;
+  --color-info-bg: #e6f0fb;
+  --color-progress: #5534a8;
+  --color-progress-bg: #efeafc;
+  /* Chart series, validated for colour-blind separation and 3:1 contrast. */
+  --color-viz-1: #d9730f;
+  --color-viz-2: #257de0;
+  --color-viz-3: #00a383;
 }
 
 /* The logo, CTA fills, and text on photography keep their original colours. */
@@ -46,6 +61,19 @@
   --color-brand-50: #35271f;
   --color-brand-100: #644124;
   --color-inverse: #23395a;
+  --color-ok: #7ee2ad;
+  --color-ok-bg: #12352a;
+  --color-danger: #ff9b8f;
+  --color-danger-bg: #3d1f22;
+  --color-warn: #ffc56b;
+  --color-warn-bg: #3a2b12;
+  --color-info: #8ec5ff;
+  --color-info-bg: #142f4c;
+  --color-progress: #c8b8ff;
+  --color-progress-bg: #2a2350;
+  --color-viz-1: #e7801a;
+  --color-viz-2: #338ced;
+  --color-viz-3: #00a888;
   --hero-edge: #142945;
   --hero-photo: 0.79;
   --route: #ff9e35;
@@ -168,6 +196,13 @@ html:has(header.sticky) {
 /* Preserve product images on their original studio backdrops. */
 .dark .mix-blend-multiply {
   mix-blend-mode: normal;
+}
+/* Shop photos have white backgrounds: give them a soft light tile in dark mode. */
+.dark .photo-tile {
+  background-color: #e6ebf2;
+}
+.dark .photo-tile img.mix-blend-multiply {
+  mix-blend-mode: multiply;
 }
 
 :focus-visible {
@@ -308,10 +343,82 @@ html:has(header.sticky) {
       linear-gradient(0deg, var(--color-page), transparent 33%);
   }
   .signal-route { width: 150%; }
+
+  /* Phones, white mode: keep the slide photo visible behind a lighter white layer. */
+  :root:not(.dark) .hero-photo { opacity: 0.9; }
+  :root:not(.dark) .hero-wash {
+    background:
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--color-page) 78%, transparent) 0%,
+        color-mix(in srgb, var(--color-page) 55%, transparent) 50%,
+        color-mix(in srgb, var(--color-page) 60%, transparent) 85%,
+        var(--color-page) 100%);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .theme-choice::after { transition: transform .19s ease, background-color .19s ease; }
 }
 @media (forced-colors: active) {
   .theme-choice button[aria-pressed="true"] { outline: 2px solid ButtonText; }
+}
+
+/* Shop: lift the back-to-top button above the fixed buy bar and comparison tray. */
+@media (max-width: 63.99rem) {
+  body:has([data-sticky-buy]) button[aria-label="Back to top"] { bottom: 92px; }
+  body:has([data-compare-tray]) button[aria-label="Back to top"] { bottom: 88px; }
+}
+@media (min-width: 64rem) {
+  body:has([data-compare-tray]) button[aria-label="Back to top"] { bottom: 96px; }
+}
+
+/* Printing an order summary or invoice: print only the marked area. */
+@media print {
+  body:has([data-print-area]) * {
+    visibility: hidden;
+  }
+  [data-print-area],
+  [data-print-area] * {
+    visibility: visible;
+  }
+  [data-print-area] {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    box-shadow: none !important;
+  }
+  [data-print-hide] {
+    display: none !important;
+  }
+}
+
+/* Order confirmation: the success tick draws itself once. */
+@keyframes tick-ring {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes tick-draw {
+  to { stroke-dashoffset: 0; }
+}
+.tick-ring {
+  animation: tick-ring 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.tick-path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: tick-draw 0.45s 0.3s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tick-ring, .tick-path { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Admin: new-notification popup slides in. */
+@keyframes toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.toast-in {
+  animation: toast-in 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-in { animation: none; }
 }

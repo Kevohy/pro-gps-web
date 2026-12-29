@@ -105,7 +105,7 @@ export function NavDropdown({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={id}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold xl:px-4 transition-colors ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[15px] font-semibold xl:px-4 transition-colors ${
           open
             ? "text-accent"
             : "text-ink hover:text-accent"

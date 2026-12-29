@@ -12,6 +12,7 @@ FROM ${NODE_IMAGE} AS deps
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
+COPY apps/api/package.json apps/api/
 RUN npm ci --no-audit --no-fund
 
 # ---- build
@@ -20,6 +21,9 @@ COPY . .
 # Public site-verification codes (not secret): they are printed in the page source.
 ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 ARG NEXT_PUBLIC_BING_SITE_VERIFICATION
+# Public on/off switch (not secret) for the shop checkout, tracking and admin pages.
+# 1 = on. Anything else = those pages stay hidden in production.
+ARG NEXT_PUBLIC_ORDERS_ENABLED
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
@@ -30,6 +34,8 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
+# The API address inside Dokploy's network is set at run time with API_INTERNAL_URL
+# (for example http://protrack-api:4000). It is not a secret.
 
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static

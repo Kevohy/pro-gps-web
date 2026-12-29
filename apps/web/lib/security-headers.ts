@@ -3,19 +3,21 @@
  * Production is strict; development relaxes only what hot reload needs.
  */
 const isDev = process.env.NODE_ENV !== "production";
+// Cloudflare Turnstile (bot check) is allowed only when a site key is configured.
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
 
 const csp = [
   "default-src 'self'",
   // Next.js needs inline bootstrap scripts on static pages; scripts from other sites are blocked.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${turnstile}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self'${isDev ? " ws: wss:" : ""}${turnstile}`,
   "media-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self' blob:",
-  "frame-src 'none'",
+  turnstile ? `frame-src${turnstile}` : "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

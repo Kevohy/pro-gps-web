@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * First line of defence, before any page renders:
- * 1. Only GET and HEAD requests (the site has no forms yet).
+ * 1. Only GET and HEAD requests, except JSON POSTs to /api/ (orders, bookings,
+ *    tracking codes, admin actions), which are size-limited and rate-limited harder.
+ *    The API checks origin, session and input again on the server.
  * 2. Known hacking probes (WordPress admin, .env, .git, PHP files...) get a plain 404.
  * 3. URLs that look like SQL injection, XSS or path traversal get a 400.
  * 4. Per-IP rate limit to slow down floods and scrapers.
@@ -10,6 +12,10 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 const ALLOWED_METHODS = new Set(["GET", "HEAD"]);
+const MAX_API_BODY = 32 * 1024;
+// POSTs per IP per minute (orders, bookings, codes, sign-in and admin actions).
+const MAX_POSTS = 40;
+const posts = new Map<string, { count: number; start: number }>();
 const MAX_URL_LENGTH = 2048;
 
 const PROBE_PATHS =
@@ -41,19 +47,19 @@ function clientIp(req: NextRequest) {
   );
 }
 
-function rateLimited(ip: string) {
+function rateLimited(ip: string, store = hits, max = MAX_REQUESTS) {
   const now = Date.now();
-  const entry = hits.get(ip);
+  const entry = store.get(ip);
   if (!entry || now - entry.start > WINDOW_MS) {
-    hits.set(ip, { count: 1, start: now });
-    if (hits.size > 20_000) {
-      for (const [key, value] of hits)
-        if (now - value.start > WINDOW_MS) hits.delete(key);
+    store.set(ip, { count: 1, start: now });
+    if (store.size > 20_000) {
+      for (const [key, value] of store)
+        if (now - value.start > WINDOW_MS) store.delete(key);
     }
     return false;
   }
   entry.count += 1;
-  return entry.count > MAX_REQUESTS;
+  return entry.count > max;
 }
 
 function block(
@@ -82,7 +88,43 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (!ALLOWED_METHODS.has(req.method)) {
+  // Typed or old links: /ADMIN, /Admin ... go to /admin.
+  if (/^\/admin(\/|$)/i.test(pathname) && !pathname.startsWith("/admin")) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/admin" + pathname.slice(6);
+    return NextResponse.redirect(url, 308);
+  }
+
+  // Admin lives only on its own address (ADMIN_HOST, e.g. console.protrackgps.co.ke), which
+  // Cloudflare Zero Trust protects. On the public site /admin does not exist, and the
+  // console address serves nothing but the admin. Unset (local development): no split.
+  const adminHost = (process.env.ADMIN_HOST ?? "").toLowerCase();
+  if (adminHost) {
+    const host = (req.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
+    const adminPath = /^\/(admin|api\/admin)(\/|$)/.test(pathname);
+    if (host === adminHost) {
+      if (pathname === "/") {
+        const url = req.nextUrl.clone();
+        url.pathname = "/admin";
+        return NextResponse.redirect(url, 307);
+      }
+      if (!adminPath && pathname !== "/robots.txt") return block(404, "Not found");
+    } else if (adminPath) {
+      return block(404, "Not found");
+    }
+  }
+
+  const apiPost = req.method === "POST" && pathname.startsWith("/api/");
+  if (apiPost) {
+    if (!(req.headers.get("content-type") ?? "").startsWith("application/json"))
+      return block(415, "Unsupported media type");
+    // No length means an empty body, unless it is streamed (chunked): refuse that.
+    const length = req.headers.get("content-length");
+    if (length === null ? req.headers.has("transfer-encoding") : Number(length) > MAX_API_BODY)
+      return block(413, "Request too large");
+    if (rateLimited(clientIp(req), posts, MAX_POSTS))
+      return block(429, "Too many requests. Please wait a minute and try again.", { "Retry-After": "60" });
+  } else if (!ALLOWED_METHODS.has(req.method)) {
     return block(405, "Method not allowed", { Allow: "GET, HEAD" });
   }
 
@@ -107,10 +149,16 @@ export function proxy(req: NextRequest) {
     );
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  // Pages with personal or staff data are never stored by browsers or shared caches.
+  if (/^\/(admin|api|track-order|track-booking|order-confirmation|checkout|booking)(\/|$)/.test(pathname)) {
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+  }
+  return res;
 }
 
 export const config = {
   // Skip built assets and images, which are cached and cheap to serve.
-  matcher: ["/((?!_next/static|_next/image|images/|icons/|favicon.ico).*)"],
+  // Next.js internals (/_next/: build files, images, dev live-reload) are not checked.
+  matcher: ["/((?!_next/|images/|icons/|favicon.ico).*)"],
 };

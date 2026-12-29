@@ -2,6 +2,28 @@
 
 The website sends through the same Amazon SES service as the existing system: `email-smtp.eu-north-1.amazonaws.com`, port 587, STARTTLS always required. SES only **sends**. The `info@protrackgps.co.ke` inbox stays with Hostinger, so do not change the domain's MX records.
 
+Two parts of the site send email, both through the same SES SMTP service:
+
+| Sender | Emails | Code | Settings live on |
+|---|---|---|---|
+| **Website** | Contact and enquiry forms | `apps/web/lib/email.ts` | The web service |
+| **Orders API** | Order and booking emails to customers, alerts to `info@`, tracking codes | `apps/api/src/email/` | The API service ([DEPLOY.md](DEPLOY.md)) |
+
+## Order and booking emails (the API)
+
+- **Saved first, sent after.** An order or booking and its emails are saved in one database transaction. A separate worker then sends them. If SES is down or the settings are wrong, the order is still saved and confirmed; its emails wait and are retried after 1, 2, 4, 8 and 16 minutes (6 tries in all), then marked *Failed* with an alert in the admin bell.
+- **Never twice.** Each email has a unique key, so the same email is never queued twice, and several workers never send the same one. If the connection breaks while a message is being handed to SES, it may have been sent, so it is marked *Failed: outcome unknown* and is **not** retried automatically. Staff can resend it from the admin after checking.
+- **Restarts.** A job left half-done by a crash or restart is picked up again: retried if sending had not started, otherwise marked *outcome unknown*.
+- **Statuses** in **Admin → Communication**: Queued, Processing, Retrying, Accepted by SES, Delivered, Failed, Bounced, Complaint, Suppressed. *Delivered*, *Bounced* and *Complaint* need SES delivery reports (DEPLOY.md, step 6).
+- **Fixed recipients.** Customer emails go to the address on the order or booking. Admin alerts go only to `ADMIN_NOTIFY_EMAIL`. There is no endpoint that sends to an address, subject or text chosen by the caller; staff can only resend a stored email to its stored recipient.
+- **Templates:** every email has a branded HTML version and a plain-text version (`apps/api/src/email/templates.ts`). Staff can preview them under **Communication → Templates**.
+- **Health:** **Communication → Infrastructure health** shows the settings (names only), the last SMTP check, the worker and the queue. **Check SMTP now** connects and logs in without sending.
+- **Check from the API container terminal:** `node scripts/email-check.ts` checks the settings and the SMTP login without sending. Adding `--send-admin-test` sends one test email to `ADMIN_NOTIFY_EMAIL` only.
+
+The rest of this page is about the website (contact form) sender.
+
+## Website (contact form) email
+
 - Code: `apps/web/lib/email.ts`
 - Test command: `apps/web/scripts/test-email.mjs` (`email-test` inside the container)
 - Production image: `Dockerfile` and `.dockerignore`

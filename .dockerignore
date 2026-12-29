@@ -7,5 +7,6 @@
 **/node_modules
 **/.next
 **/.next-share
+**/.mail-outbox
 **/*.tsbuildinfo
 *.md
