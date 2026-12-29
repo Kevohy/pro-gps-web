@@ -8,6 +8,7 @@ export const siteName = "Protrack GPS";
 export const sitePages = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/personal", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/shop", priority: 0.9, changeFrequency: "weekly" },
   { path: "/gps-trackers", priority: 0.9, changeFrequency: "weekly" },
   { path: "/gps-supplier", priority: 0.8, changeFrequency: "monthly" },
   { path: "/iot-sim-card", priority: 0.7, changeFrequency: "monthly" },

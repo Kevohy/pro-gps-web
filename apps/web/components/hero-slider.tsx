@@ -2,7 +2,7 @@
 
 import { Children, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const INTERVAL = 6000;
 
@@ -17,18 +17,17 @@ export function HeroSlider({
   const slides = Children.toArray(children);
   const count = slides.length;
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   const go = (i: number) => setIndex((i + count) % count);
 
   useEffect(() => {
-    if (!playing || held || count < 2) return;
+    if (held || count < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL);
     return () => clearTimeout(t);
-  }, [index, playing, held, count]);
+  }, [index, held, count]);
 
   const arrow =
     "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-panel/90 text-ink shadow-sm transition-colors hover:bg-brand hover:text-navy min-[1440px]:flex";
@@ -97,14 +96,6 @@ export function HeroSlider({
             />
           </button>
         ))}
-        <button
-          type="button"
-          aria-label={playing ? "Pause slides" : "Play slides"}
-          onClick={() => setPlaying((p) => !p)}
-          className="flex h-6 w-8 items-center justify-center text-muted hover:text-ink"
-        >
-          {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
-        </button>
       </div>
     </section>
   );

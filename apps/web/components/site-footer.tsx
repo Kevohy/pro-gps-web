@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
 import { contact, resources, socials } from "@/lib/site";
+import { ordersEnabled } from "@/lib/orders/flag";
 
 const iconCls = "h-[18px] w-[18px]";
 
@@ -9,6 +10,9 @@ const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Personal Tracking", href: "/personal" },
   { label: "Help Center", href: "/help" },
+  { label: "Shop", href: "/shop" },
+  // Shown once online orders are switched on (see lib/orders/flag.ts).
+  ...(ordersEnabled ? [{ label: "Track My Order", href: "/track-order" }, { label: "Track My Booking", href: "/track-booking" }] : []),
 ];
 
 const socialLinks = [

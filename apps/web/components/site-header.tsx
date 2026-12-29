@@ -8,6 +8,12 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { navMenus } from "@/lib/business";
 import { NavDropdown, NavItemRow } from "@/components/business/nav-dropdown";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { HeaderCart } from "@/components/shop/shop-chrome";
+import { shopMenu } from "@/lib/shop/categories";
+import { ordersEnabled } from "@/lib/orders/flag";
+
+// Top button: Track My Order once online orders are on, otherwise Contact us.
+const topCta = ordersEnabled ? { href: "/track-order", label: "Track My Order" } : { href: "#contact", label: "Contact us" };
 
 const contactCls =
   "items-center justify-center rounded-xl bg-brand font-semibold text-navy transition-colors hover:bg-action-hover";
@@ -17,7 +23,8 @@ const contactCls =
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const showHome = usePathname() !== "/";
+  const path = usePathname();
+  const showHome = path !== "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -58,16 +65,16 @@ export function SiteHeader() {
               width={319}
               height={47}
               priority
-              className="h-auto w-[min(42vw,162px)] lg:w-[152px] xl:w-[166px]"
+              className="h-auto w-[min(36vw,162px)] min-[400px]:w-[min(42vw,162px)] lg:w-[152px] xl:w-[166px]"
             />
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
-            <div className="flex items-center gap-1 xl:gap-2">
+            <div className="flex items-center gap-0 xl:gap-1 2xl:gap-2">
               {showHome && (
                 <Link
                   href="/"
-                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent xl:px-4"
+                  className="hidden min-h-11 items-center rounded-lg px-1.5 text-[15px] font-semibold text-ink transition-colors hover:text-accent xl:inline-flex xl:px-3 2xl:px-4"
                 >
                   Home
                 </Link>
@@ -75,17 +82,19 @@ export function SiteHeader() {
               {navMenus.map((m) => (
                 <NavDropdown key={m.label} label={m.label} items={m.items} />
               ))}
+              <NavDropdown label="Shop" items={shopMenu} />
             </div>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2 xl:gap-4">
+          <div className="flex items-center gap-0.5 min-[360px]:gap-1 sm:gap-2 xl:gap-3 2xl:gap-4">
             <ThemeToggle />
-            <a
-              href="#contact"
-              className={`hidden min-h-11 whitespace-nowrap px-4 text-[15px] sm:inline-flex ${contactCls}`}
+            <HeaderCart />
+            <Link
+              href={topCta.href}
+              className={`hidden min-h-11 whitespace-nowrap px-4 text-[15px] sm:inline-flex lg:px-3 lg:text-sm ${contactCls}`}
             >
-              Contact us
-            </a>
+              {topCta.label}
+            </Link>
             <button
               type="button"
               className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface lg:hidden"
@@ -116,7 +125,7 @@ export function SiteHeader() {
               Home
             </Link>
           )}
-          {navMenus.map((m) => (
+          {[{ label: "Shop", items: shopMenu }, ...navMenus].map((m) => (
             <details
               key={m.label}
               name="mobile-menu"
@@ -142,13 +151,13 @@ export function SiteHeader() {
             </details>
           ))}
         </nav>
-        <a
-          href="#contact"
+        <Link
+          href={topCta.href}
           onClick={() => setOpen(false)}
           className={`mt-5 flex min-h-12 text-base ${contactCls}`}
         >
-          Contact us
-        </a>
+          {topCta.label}
+        </Link>
       </div>
     </>
   );
