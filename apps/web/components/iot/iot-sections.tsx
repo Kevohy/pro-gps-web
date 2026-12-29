@@ -68,7 +68,7 @@ function SimCard({
 }) {
   return (
     <div
-      className={`aspect-[1.58] rounded-[22px] bg-gradient-to-br from-[#ffb347] via-brand to-[#e07b00] p-[7%] text-white shadow-[0_30px_60px_-25px_rgba(241,141,29,0.7)] [clip-path:polygon(0_0,84%_0,100%_25%,100%_100%,0_100%)] ${className}`}
+      className={`aspect-[1.58] rounded-[22px] bg-gradient-to-br from-[#ffb347] via-brand to-[#e07b00] p-[7%] text-navy shadow-[0_30px_60px_-25px_rgba(241,141,29,0.7)] [clip-path:polygon(0_0,84%_0,100%_25%,100%_100%,0_100%)] ${className}`}
       style={style}
       aria-hidden
     >
@@ -76,7 +76,7 @@ function SimCard({
       <p className="relative text-[clamp(0.85rem,3.4vw,1.25rem)] font-extrabold tracking-wide">
         PROTRACK
       </p>
-      <p className="relative mt-0.5 text-[clamp(0.6rem,2.2vw,0.8rem)] font-medium text-white/90">
+      <p className="relative mt-0.5 text-[clamp(0.6rem,2.2vw,0.8rem)] font-medium text-navy">
         IoT M2M SIM
       </p>
       <div className="absolute bottom-[12%] left-[7%] grid h-[34%] w-[26%] grid-cols-3 grid-rows-3 gap-[2px] overflow-hidden rounded-lg bg-[#b8892b] p-[2px] shadow-inner">
@@ -91,7 +91,7 @@ function SimCard({
         <p className="text-[clamp(0.9rem,3.6vw,1.4rem)] font-extrabold leading-none">
           2G · 3G · 4G
         </p>
-        <p className="mt-1 text-[clamp(0.55rem,2vw,0.75rem)] font-medium text-white/90">
+        <p className="mt-1 text-[clamp(0.55rem,2vw,0.75rem)] font-medium text-navy">
           Worldwide roaming
         </p>
       </div>
@@ -108,7 +108,7 @@ export function SimHero() {
       >
         <div>
           <p
-            className="anim-fade-up text-sm font-bold uppercase tracking-wider text-brand"
+            className="anim-fade-up text-sm font-bold uppercase tracking-wider text-accent"
             style={delay(40)}
           >
             IoT SIM Card
@@ -119,7 +119,7 @@ export function SimHero() {
             style={delay(100)}
           >
             Data SIM cards built for{" "}
-            <span className="text-brand">GPS tracking</span>
+            <span className="text-feature">GPS tracking</span>
           </h1>
           <p
             className="lead anim-fade-up mt-4 max-w-xl"
@@ -130,7 +130,7 @@ export function SimHero() {
             with your own brand if you want it.
           </p>
           <ul
-            className="anim-fade-up mt-5 grid gap-2 text-[15px] text-black sm:grid-cols-2 sm:text-base"
+            className="anim-fade-up mt-5 grid gap-2 text-[15px] text-copy sm:grid-cols-2 sm:text-base"
             style={delay(240)}
           >
             {[
@@ -140,7 +140,7 @@ export function SimHero() {
               "Bulk orders and OEM",
             ].map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-navy">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
                 </span>
                 {t}
@@ -198,7 +198,7 @@ export function SimWhy() {
           center
           sub="Made for trackers that need to stay online, day and night."
         >
-          Why choose our <span className="text-brand">IoT SIM card</span>
+          Why choose our <span className="text-feature">IoT SIM card</span>
         </Heading>
         <ul className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-3 md:gap-5">
           {simBenefits.map((b, i) => {
@@ -209,7 +209,7 @@ export function SimWhy() {
                 className="card reveal flex gap-4 md:flex-col md:gap-0"
                 style={delay(i * 100)}
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand ring-1 ring-brand/15 md:h-16 md:w-16">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-accent ring-1 ring-brand/15 md:h-16 md:w-16">
                   <Icon
                     className="h-7 w-7 md:h-8 md:w-8"
                     strokeWidth={2}
@@ -244,7 +244,7 @@ export function SimApplications() {
           sub="How businesses use IoT SIM cards in the GPS tracking industry."
         >
           Where IoT SIM cards{" "}
-          <span className="text-brand">make a difference</span>
+          <span className="text-feature">make a difference</span>
         </Heading>
         <ul className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-3 md:gap-5">
           {simApplications.map((a, i) => (
@@ -268,7 +268,7 @@ export function SimApplications() {
                     className={`absolute inset-0 flex items-center justify-center ${a.tint}`}
                   >
                     <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(24,22,23,0.12)_1px,transparent_1px)] [background-size:16px_16px]" />
-                    <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(24,22,23,0.35)] ring-1 ring-line">
+                    <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-panel shadow-[0_18px_40px_-18px_rgba(24,22,23,0.35)] ring-1 ring-line">
                       <Image
                         src={a.icon}
                         alt=""
@@ -306,7 +306,7 @@ export function SimBrand() {
             id="brand-title"
             className="section-title"
           >
-            SIM cards with <span className="text-brand">your brand</span>
+            SIM cards with <span className="text-feature">your brand</span>
           </h2>
           <p className="desc mt-3">
             Make your product stand out. We brand IoT SIM cards for you in a few
@@ -341,7 +341,7 @@ export function SimBrand() {
                 />
               </span>
               <div className="md:mt-4">
-                <p className="text-sm font-bold uppercase tracking-wider text-brand">
+                <p className="text-sm font-bold uppercase tracking-wider text-accent">
                   Step {i + 1}
                 </p>
                 <h3 className="card-title mt-0.5">
@@ -365,19 +365,19 @@ export function SimFaq() {
     <section id="faq" aria-labelledby="faq-title" className={section}>
       <div className="mx-auto max-w-4xl px-4 min-[400px]:px-5 sm:px-8">
         <Heading id="faq-title" center>
-          Frequently asked <span className="text-brand">questions</span>
+          Frequently asked <span className="text-feature">questions</span>
         </Heading>
         <div className="mt-6 space-y-3 sm:mt-8">
           {simFaqs.map((f, i) => (
             <details
               key={f.q}
               open={i === 0}
-              className="reveal group rounded-2xl border border-line bg-white open:border-brand/40 open:shadow-[0_12px_30px_-20px_rgba(24,22,23,0.35)]"
+              className="reveal group rounded-2xl border border-line bg-panel open:border-brand/40 open:shadow-[0_12px_30px_-20px_rgba(24,22,23,0.35)]"
               style={delay(i * 60)}
             >
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold text-ink sm:text-[17px] [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand transition-transform group-open:rotate-180">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-accent transition-transform group-open:rotate-180">
                   <ChevronDown className="h-5 w-5" aria-hidden />
                 </span>
               </summary>
@@ -403,7 +403,7 @@ export function SimCta() {
             className="section-title"
           >
             Need IoT SIM cards for{" "}
-            <span className="text-brand">your trackers?</span>
+            <span className="text-feature">your trackers?</span>
           </h2>
           <p className="lead mx-auto mt-3 max-w-xl">
             Tell us how many cards you need and where your devices work, and we

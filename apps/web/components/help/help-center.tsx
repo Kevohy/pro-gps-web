@@ -40,7 +40,7 @@ function withLinks(text: string): ReactNode[] {
         href="https://protrack365.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="font-medium text-brand underline-offset-2 hover:underline"
+        className="font-medium text-accent underline-offset-2 hover:underline"
       >
         protrack365.com
       </a>
@@ -112,7 +112,7 @@ export function HelpCenter() {
             id="help-title"
             className="anim-fade-up text-[clamp(2rem,9vw,3.75rem)] font-bold leading-[1.05] tracking-tight text-ink"
           >
-            Protrack GPS <span className="block text-brand min-[480px]:inline">Help Center</span>
+            Protrack GPS <span className="block text-feature min-[480px]:inline">Help Center</span>
           </h1>
           <p
             className="lead anim-fade-up mx-auto mt-4 max-w-2xl"
@@ -135,7 +135,7 @@ export function HelpCenter() {
               Search help articles
             </label>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink/50 sm:left-5"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted sm:left-5"
               aria-hidden
             />
             <input
@@ -149,21 +149,21 @@ export function HelpCenter() {
               placeholder="How can we help?"
               autoComplete="off"
               enterKeyHint="search"
-              className={`h-14 w-full rounded-full border border-line bg-white pl-12 text-base text-ink shadow-[0_8px_30px_-12px_rgba(16,24,40,0.18)] outline-none transition placeholder:text-ink/45 focus:border-brand focus:ring-4 focus:ring-brand/15 sm:h-16 sm:pl-14 sm:text-[17px] [&::-webkit-search-cancel-button]:hidden ${query ? "pr-[144px] sm:pr-44" : "pr-[100px] sm:pr-36"}`}
+              className={`h-14 w-full rounded-full border border-line bg-panel pl-12 text-base text-ink shadow-[0_8px_30px_-12px_rgba(16,24,40,0.18)] outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15 sm:h-16 sm:pl-14 sm:text-[17px] [&::-webkit-search-cancel-button]:hidden ${query ? "pr-[144px] sm:pr-44" : "pr-[100px] sm:pr-36"}`}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-[96px] top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink/60 hover:bg-surface hover:text-ink sm:right-[130px]"
+                className="absolute right-[96px] top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink sm:right-[130px]"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
             )}
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 h-11 -translate-y-1/2 rounded-full bg-brand px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white active:scale-95 sm:h-[52px] sm:px-7 sm:text-base"
+              className="absolute right-1.5 top-1/2 h-11 -translate-y-1/2 rounded-full bg-brand px-5 text-[15px] font-semibold text-navy transition-colors hover:bg-action-hover active:scale-95 sm:h-[52px] sm:px-7 sm:text-base"
             >
               Search
             </button>
@@ -173,14 +173,14 @@ export function HelpCenter() {
             className="anim-fade-up mt-5"
             style={{ "--d": "320ms" } as React.CSSProperties}
           >
-            <p className="text-sm text-black">Popular searches</p>
+            <p className="text-sm text-copy">Popular searches</p>
             <ul className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] min-[400px]:-mx-5 min-[400px]:px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {popular.map((p) => (
                 <li key={p.label}>
                   <button
                     type="button"
                     onClick={() => applyPopular(p)}
-                    className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand active:scale-95"
+                    className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-line bg-panel px-4 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-accent active:scale-95"
                   >
                     {p.label}
                   </button>
@@ -195,7 +195,7 @@ export function HelpCenter() {
       <section aria-labelledby="supplier-notice" className="scroll-mt-4 pt-8 sm:pt-10" id="supplier">
         <div className="mx-auto max-w-4xl px-4 min-[400px]:px-5 sm:px-8">
           <div className="anim-fade-up flex gap-3 rounded-2xl border border-brand/30 bg-brand-50 p-4 min-[400px]:p-5 sm:gap-4 sm:p-6" style={{ "--d": "400ms" } as React.CSSProperties}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-ink sm:h-11 sm:w-11">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-navy sm:h-11 sm:w-11">
               <Info className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0">
@@ -216,7 +216,7 @@ export function HelpCenter() {
       <section className="py-10 sm:py-14" aria-labelledby="cat-title">
         <div className="mx-auto max-w-7xl px-4 min-[400px]:px-5 sm:px-8">
           <h2 id="cat-title" className="section-title reveal text-center">
-            Browse by <span className="text-brand">category</span>
+            Browse by <span className="text-feature">category</span>
           </h2>
           <ul className="mt-6 grid gap-3 sm:mt-9 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5">
             {categories.map((c, i) => {
@@ -235,7 +235,7 @@ export function HelpCenter() {
                       pickCategory(active ? "all" : c.id);
                       scrollToList();
                     }}
-                    className={`group flex h-full w-full items-center gap-4 rounded-2xl border bg-white p-4 text-left transition-all active:scale-[0.98] lg:flex-col lg:gap-0 lg:px-4 lg:py-6 lg:text-center ${
+                    className={`group flex h-full w-full items-center gap-4 rounded-2xl border bg-panel p-4 text-left transition-all active:scale-[0.98] lg:flex-col lg:gap-0 lg:px-4 lg:py-6 lg:text-center ${
                       active
                         ? "border-brand shadow-[0_14px_34px_-18px_rgba(241,141,29,0.55)]"
                         : "border-line hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_14px_34px_-20px_rgba(16,24,40,0.25)]"
@@ -248,11 +248,11 @@ export function HelpCenter() {
                     </span>
                     <span className="min-w-0 flex-1 lg:mt-4 lg:flex-none">
                       <span className="block text-[17px] font-semibold text-ink lg:text-lg">{c.name}</span>
-                      <span className="mt-0.5 block text-[15px] leading-snug text-black lg:mt-1 lg:text-sm">{c.blurb}</span>
+                      <span className="mt-0.5 block text-[15px] leading-snug text-copy lg:mt-1 lg:text-sm">{c.blurb}</span>
                     </span>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold lg:mt-3 ${
-                        active ? "bg-brand text-ink" : "bg-brand-50 text-brand"
+                        active ? "bg-brand text-navy" : "bg-brand-50 text-accent"
                       }`}
                     >
                       {counts[c.id]}
@@ -274,7 +274,7 @@ export function HelpCenter() {
               <h2 id="faq-title" className="section-title">
                 {category === "all" ? "Frequently asked questions" : catName(category)}
               </h2>
-              <p className="mt-1 text-base text-black" aria-live="polite">
+              <p className="mt-1 text-base text-copy" aria-live="polite">
                 {results.length} {results.length === 1 ? "article" : "articles"}
                 {query.trim() ? ` for "${query.trim()}"` : ""}
               </p>
@@ -293,7 +293,7 @@ export function HelpCenter() {
                       aria-pressed={active}
                       onClick={() => pickCategory(c.id)}
                       className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors active:scale-95 ${
-                        active ? "border-brand bg-brand text-ink" : "border-line bg-white text-ink hover:border-brand hover:text-brand"
+                        active ? "border-brand bg-brand text-navy" : "border-line bg-panel text-ink hover:border-brand hover:text-accent"
                       }`}
                     >
                       {c.name}
@@ -313,7 +313,7 @@ export function HelpCenter() {
                   <li
                     key={f.id}
                     id={`item-${f.id}`}
-                    className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-white transition-shadow ${
+                    className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-panel transition-shadow ${
                       open ? "border-brand/40 shadow-[0_14px_34px_-22px_rgba(241,141,29,0.55)]" : "border-line"
                     }`}
                   >
@@ -325,17 +325,17 @@ export function HelpCenter() {
                         onClick={() => setOpenId(open ? null : f.id)}
                         className="flex w-full items-start gap-3 px-4 py-4 text-left min-[400px]:px-5 sm:items-center sm:gap-4 sm:px-6 sm:py-5"
                       >
-                        <span className={`flex-1 text-[17px] font-semibold leading-snug sm:text-lg ${open ? "text-brand" : "text-ink"}`}>
+                        <span className={`flex-1 text-[17px] font-semibold leading-snug sm:text-lg ${open ? "text-accent" : "text-ink"}`}>
                           {f.question}
                         </span>
                         {category === "all" && (
-                          <span className="hidden shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand sm:inline">
+                          <span className="hidden shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-accent sm:inline">
                             {catName(f.category)}
                           </span>
                         )}
                         <span
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all sm:mt-0 ${
-                            open ? "rotate-180 border-brand bg-brand text-ink" : "border-line text-ink"
+                            open ? "rotate-180 border-brand bg-brand text-navy" : "border-line text-ink"
                           }`}
                           aria-hidden
                         >
@@ -365,7 +365,7 @@ export function HelpCenter() {
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-10 text-center">
               <p className="text-lg font-semibold text-ink">No articles found</p>
-              <p className="mt-2 text-base text-black">
+              <p className="mt-2 text-base text-copy">
                 Try different words, or ask our support team directly.
               </p>
               <button

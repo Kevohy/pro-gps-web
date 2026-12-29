@@ -51,7 +51,7 @@ export function About() {
             className="text-3xl font-semibold leading-tight text-ink sm:text-4xl lg:text-5xl"
           >
             Powering Smart Tracking{" "}
-            <span className="block text-brand-dark">Around the World</span>
+            <span className="block text-feature">Around the World</span>
           </h2>
           <div className="desc mt-6 space-y-5">
             <p>
@@ -72,12 +72,12 @@ export function About() {
             {stats.map((s) => (
               <div
                 key={s.label}
-                className="flex flex-col-reverse rounded-2xl border border-line bg-white px-2 py-5 text-center sm:px-4 sm:py-7"
+                className="flex flex-col-reverse rounded-2xl border border-line bg-panel px-2 py-5 text-center sm:px-4 sm:py-7"
               >
                 <dt className="mt-1 text-xs text-muted sm:text-sm">
                   {s.label}
                 </dt>
-                <dd className="text-2xl font-bold text-brand-dark sm:text-4xl">
+                <dd className="text-2xl font-bold text-accent sm:text-4xl">
                   {s.value}
                 </dd>
               </div>
@@ -95,7 +95,7 @@ export function About() {
                 className="card"
               >
                 <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-accent">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <div>

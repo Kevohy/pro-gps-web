@@ -53,21 +53,21 @@ const items: { icon: ReactNode; value: string; label: string }[] = [
 /** Row of company numbers under the home page slider. */
 export function StatsBar() {
   return (
-    <section aria-label="Protrack in numbers" className="bg-white">
-      <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-5 py-6 sm:px-8 sm:py-7 md:grid-cols-4 lg:py-9">
+    <section aria-label="Protrack in numbers" className="border-y border-line bg-surface">
+      <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-x-3 gap-y-6 md:gap-x-0 md:divide-x md:divide-line px-5 py-6 sm:px-8 sm:py-7 md:grid-cols-4 lg:py-9">
         {items.map(({ icon, value, label }) => (
           <div
             key={label}
-            className="grid grid-cols-[auto_1fr] content-start items-center gap-x-3 lg:gap-x-5"
+            className="grid grid-cols-[auto_1fr] content-start items-center gap-x-2.5 md:justify-center md:grid-cols-[auto_auto] md:px-2 lg:gap-x-4"
           >
             <svg
               viewBox="50 50 500 500"
-              className="row-span-2 h-9 w-9 text-brand lg:h-[50px] lg:w-[50px]"
+              className="row-span-2 size-8 text-brand lg:size-11"
               aria-hidden
             >
               {icon}
             </svg>
-            <dt className="order-last col-start-2 text-sm leading-snug text-muted lg:text-base">
+            <dt className="order-last col-start-2 text-[13px] leading-snug text-muted min-[375px]:text-sm lg:text-base">
               {label}
             </dt>
             <dd className="col-start-2 text-2xl font-bold leading-tight text-ink lg:text-[2rem]">

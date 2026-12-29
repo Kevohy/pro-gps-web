@@ -36,7 +36,7 @@ export function ForVehicleOwners() {
       className="bg-surface py-6 sm:py-7 lg:py-9"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <p className="font-semibold text-brand-dark">For Vehicle Owners</p>
+        <p className="font-semibold text-accent">For Vehicle Owners</p>
         <h2
           id="owners-title"
           className="mt-1 text-balance text-[1.7rem] font-semibold leading-tight text-ink sm:text-4xl xl:text-[2.6rem]"

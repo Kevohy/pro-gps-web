@@ -65,13 +65,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
 
-// Runs before the page is drawn, so saved dark mode never flashes white.
-const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+// Apply the saved choice before paint. Follow the device until the visitor chooses.
+const themeScript = `(function(){
+  var saved;
+  try { saved = localStorage.getItem("theme"); } catch {}
+  var dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+  function syncChrome() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = document.documentElement.classList.contains("dark") ? "#091220" : "#ffffff";
+  }
+  syncChrome();
+  window.addEventListener("themechange", syncChrome);
+})();`;
 
 export default function RootLayout({
   children,
@@ -79,6 +89,7 @@ export default function RootLayout({
   return (
     <html lang="en-KE" suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>

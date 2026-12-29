@@ -69,7 +69,7 @@ export function PhotoCards({ cards }: { cards: PhotoCard[] }) {
               href={c.href}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
-              className="btn btn-primary mt-5 self-start after:absolute after:inset-0 group-hover:bg-white group-hover:text-ink"
+              className="btn btn-primary mt-5 self-start after:absolute after:inset-0 group-hover:bg-white group-hover:text-navy"
             >
               {c.cta}
               <ArrowRight

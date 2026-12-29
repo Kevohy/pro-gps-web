@@ -52,7 +52,7 @@ export function TrackersHero() {
       >
         <div>
           <p
-            className="anim-fade-up text-sm font-bold uppercase tracking-wider text-brand"
+            className="anim-fade-up text-sm font-bold uppercase tracking-wider text-accent"
             style={delay(40)}
           >
             GPS Trackers
@@ -63,7 +63,7 @@ export function TrackersHero() {
             style={delay(100)}
           >
             Higher profits and custom solutions{" "}
-            <span className="text-brand">for every business partner</span>
+            <span className="text-feature">for every business partner</span>
           </h1>
           <p
             className="lead anim-fade-up mt-4 max-w-xl"
@@ -99,7 +99,7 @@ export function TrackersHero() {
           {trackerProducts.map((p, i) => (
             <div
               key={p.model}
-              className={`rounded-2xl border border-line bg-white p-2 sm:rounded-3xl sm:p-3 ${i === 1 ? "translate-y-4 sm:translate-y-6" : ""}`}
+              className={`rounded-2xl border border-line bg-panel p-2 sm:rounded-3xl sm:p-3 ${i === 1 ? "translate-y-4 sm:translate-y-6" : ""}`}
             >
               <Image
                 src={p.image}
@@ -130,7 +130,7 @@ export function TrackersUseCases() {
           center
           sub="From private cars to cargo, school buses and e-scooters, there is a Protrack tracker for every job."
         >
-          Trackers for <span className="text-brand">every application</span>
+          Trackers for <span className="text-feature">every application</span>
         </Heading>
         <ul className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2 md:gap-5">
           {useCases.map((u, i) => (
@@ -175,7 +175,7 @@ export function TrackersProducts() {
             id="products-title"
             sub="Our newest trackers, ready for your customers."
           >
-            Latest tracker <span className="text-brand">products</span>
+            Latest tracker <span className="text-feature">products</span>
           </Heading>
           <a
             href={whatsapp(
@@ -207,7 +207,7 @@ export function TrackersProducts() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="text-sm font-bold uppercase tracking-wider text-brand">
+                <p className="text-sm font-bold uppercase tracking-wider text-accent">
                   {p.model}
                 </p>
                 <h3 className="card-title mt-0.5">
@@ -289,7 +289,7 @@ function StoreBadge({
   return (
     <a
       href={href}
-      className="flex min-h-14 items-center justify-center gap-2.5 rounded-2xl bg-ink px-4 text-white transition-colors hover:bg-black active:scale-95 sm:justify-start sm:px-5"
+      className="flex min-h-14 items-center justify-center gap-2.5 rounded-2xl bg-inverse px-4 text-white transition-colors hover:bg-black active:scale-95 sm:justify-start sm:px-5"
     >
       {icon}
       <span className="leading-tight">
@@ -314,15 +314,15 @@ export function TrackersSoftware() {
             sub="Protrack365 is a reliable GPS tracking platform with over 10 years of continuous service and users around the world."
           >
             We also provide{" "}
-            <span className="text-brand">one-stop software</span>
+            <span className="text-feature">one-stop software</span>
           </Heading>
           <ul className="reveal mt-5 space-y-3" style={delay(80)}>
             {softwarePoints.map((t) => (
               <li
                 key={t}
-                className="flex items-start gap-3 text-base text-black sm:text-[17px]"
+                className="flex items-start gap-3 text-base text-copy sm:text-[17px]"
               >
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-navy">
                   <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
                 </span>
                 {t}
@@ -333,7 +333,7 @@ export function TrackersSoftware() {
             href="https://www.protrack365.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="reveal mt-5 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-brand hover:text-brand"
+            className="reveal mt-5 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-accent hover:underline"
             style={delay(120)}
           >
             Get a free demo account
@@ -378,7 +378,7 @@ export function TrackersOem() {
     <section aria-labelledby="oem-title" className={section}>
       <div className={wrap}>
         <div className="reveal rounded-3xl bg-brand-50 px-5 py-8 text-center ring-1 ring-brand/15 sm:px-10 sm:py-12">
-          <p className="text-sm font-bold uppercase tracking-wider text-brand">
+          <p className="text-sm font-bold uppercase tracking-wider text-accent">
             Global OEM services
           </p>
           <h2
@@ -386,7 +386,7 @@ export function TrackersOem() {
             className="section-title mx-auto mt-2 max-w-3xl"
           >
             Custom solutions that grow your{" "}
-            <span className="text-brand">business and brand</span>
+            <span className="text-feature">business and brand</span>
           </h2>
           <p className="lead mx-auto mt-3 max-w-2xl">
             We help turn your project into profitable revenue with expert

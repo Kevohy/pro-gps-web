@@ -19,7 +19,7 @@ export function RedirectHome({ seconds = 10 }: { seconds?: number }) {
 
   return (
     <p
-      className="mt-4 flex items-center gap-3 text-[15px] text-black"
+      className="mt-4 flex items-center gap-3 text-[15px] text-copy"
       aria-live="polite"
     >
       <span className="relative flex h-9 w-9 items-center justify-center">

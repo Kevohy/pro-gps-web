@@ -21,7 +21,7 @@ function LostRoute() {
           height="16"
           patternUnits="userSpaceOnUse"
         >
-          <circle cx="2" cy="2" r="1.2" fill="#181617" opacity="0.1" />
+          <circle cx="2" cy="2" r="1.2" fill="var(--color-ink)" opacity="0.1" />
         </pattern>
       </defs>
       <rect x="0" y="0" width="320" height="200" rx="28" fill="#fff4e5" />
@@ -37,7 +37,7 @@ function LostRoute() {
       <path
         d="M232 96 C250 80 262 70 290 62"
         fill="none"
-        stroke="#181617"
+        stroke="var(--color-ink)"
         strokeOpacity="0.25"
         strokeWidth="5"
         strokeLinecap="round"
@@ -54,7 +54,7 @@ function LostRoute() {
       <g transform="translate(216 108)">
         <path
           d="M-8 -8 L8 8 M8 -8 L-8 8"
-          stroke="#181617"
+          stroke="var(--color-ink)"
           strokeOpacity="0.35"
           strokeWidth="4"
           strokeLinecap="round"
@@ -80,7 +80,7 @@ function LostRoute() {
       </g>
       <g
         transform="translate(36 34)"
-        stroke="#181617"
+        stroke="var(--color-ink)"
         strokeOpacity="0.35"
         strokeWidth="4"
         strokeLinecap="round"
@@ -92,7 +92,7 @@ function LostRoute() {
           cx="18"
           cy="34"
           r="2.5"
-          fill="#181617"
+          fill="var(--color-ink)"
           fillOpacity="0.35"
           stroke="none"
         />

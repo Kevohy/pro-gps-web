@@ -16,28 +16,28 @@ export function PlanCard({ plan }: { plan: Plan }) {
 
   return (
     <article
-      className={`relative flex h-full flex-col rounded-3xl border bg-white p-5 min-[400px]:p-6 sm:p-7 ${
+      className={`relative flex h-full flex-col rounded-3xl border bg-panel p-5 min-[400px]:p-6 sm:p-7 ${
         pop
           ? "border-2 border-brand shadow-[0_24px_60px_-32px_rgba(241,141,29,0.55)]"
           : "border-line"
       }`}
     >
       {pop && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand px-4 py-1 text-xs font-bold uppercase tracking-wider text-ink">
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand px-4 py-1 text-xs font-bold uppercase tracking-wider text-navy">
           Most popular
         </span>
       )}
 
       <header>
         <p
-          className={`text-sm font-semibold uppercase tracking-wider ${pop ? "text-brand" : "text-black"}`}
+          className={`text-sm font-semibold uppercase tracking-wider ${pop ? "text-accent" : "text-copy"}`}
         >
           {plan.tagline}
         </p>
         <h3 className="mt-1 text-[1.75rem] font-bold leading-tight text-ink">
           {plan.name}
         </h3>
-        <p className="mt-2 text-base leading-relaxed text-black lg:min-h-[6.5rem] xl:min-h-[4.875rem]">
+        <p className="mt-2 text-base leading-relaxed text-copy lg:min-h-[6.5rem] xl:min-h-[4.875rem]">
           {plan.summary}
         </p>
       </header>
@@ -46,7 +46,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
         className={`mt-5 rounded-2xl p-4 sm:p-5 ${pop ? "bg-brand-50" : "bg-surface"}`}
       >
         <p className="text-ink">
-          <span className="mr-1 align-top text-base font-semibold text-brand">
+          <span className="mr-1 align-top text-base font-semibold text-accent">
             KSh
           </span>
           <span className="text-[2.5rem] font-bold leading-none tracking-tight">
@@ -55,26 +55,26 @@ export function PlanCard({ plan }: { plan: Plan }) {
         </p>
         {plan.was && (
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <p className="text-[15px] text-black">
+            <p className="text-[15px] text-copy">
               <span className="sr-only">Was </span>
               <s>KSh {plan.was}</s>
             </p>
             {saving > 0 && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-semibold text-brand ring-1 ring-brand/20">
+              <span className="rounded-full bg-panel px-2.5 py-0.5 text-sm font-semibold text-accent ring-1 ring-brand/20">
                 Save KSh {saving.toLocaleString("en-KE")}
               </span>
             )}
           </div>
         )}
-        <dl className="mt-4 divide-y divide-line rounded-xl bg-white px-4 ring-1 ring-line">
+        <dl className="mt-4 divide-y divide-line rounded-xl bg-panel px-4 ring-1 ring-line">
           {plan.specs.map((s) => (
             <div
               key={s.label}
               className="flex items-center justify-between gap-3 py-2.5 text-[15px]"
             >
-              <dt className="text-black">{s.label}</dt>
+              <dt className="text-copy">{s.label}</dt>
               <dd
-                className={`text-right font-semibold ${s.value === "None" || s.value === "Free" || s.value === "Not required" ? "text-brand" : "text-ink"}`}
+                className={`text-right font-semibold ${s.value === "None" || s.value === "Free" || s.value === "Not required" ? "text-accent" : "text-ink"}`}
               >
                 {s.value}
               </dd>
@@ -90,9 +90,9 @@ export function PlanCard({ plan }: { plan: Plan }) {
         {plan.features.map((f, i) => (
           <li
             key={f}
-            className={`items-start gap-2.5 text-base text-black ${i >= VISIBLE && !open ? "hidden lg:flex" : "flex"}`}
+            className={`items-start gap-2.5 text-base text-copy ${i >= VISIBLE && !open ? "hidden lg:flex" : "flex"}`}
           >
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-navy">
               <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
             </span>
             {f}
@@ -101,7 +101,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
         {plan.notIncluded.map((f) => (
           <li
             key={f}
-            className={`items-start gap-2.5 text-base text-black/45 ${open ? "flex" : "hidden lg:flex"}`}
+            className={`items-start gap-2.5 text-base text-muted ${open ? "flex" : "hidden lg:flex"}`}
           >
             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface ring-1 ring-line">
               <X className="h-3.5 w-3.5" aria-hidden />
@@ -119,7 +119,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-brand lg:hidden"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-accent lg:hidden"
         >
           {open ? "Show less" : `Show all features (${extra} more)`}
           <ChevronDown
@@ -138,8 +138,8 @@ export function PlanCard({ plan }: { plan: Plan }) {
           rel="noopener noreferrer"
           className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors active:scale-95 ${
             pop
-              ? "bg-brand text-ink hover:bg-ink hover:text-white"
-              : "border border-ink/15 text-ink hover:border-brand hover:bg-brand hover:text-ink"
+              ? "bg-brand text-navy hover:bg-action-hover"
+              : "border border-ink/15 text-ink hover:border-brand hover:bg-brand hover:text-navy"
           }`}
         >
           <MessageCircle className="h-5 w-5" aria-hidden />
