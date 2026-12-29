@@ -12,7 +12,7 @@ import { enableMfa } from "../src/auth.ts";
 import { config } from "../src/config.ts";
 import { closeEvents } from "../src/events.ts";
 import { codeAt, currentStep } from "../src/mfa.ts";
-import { mpesaApi } from "../src/payments.ts";
+import { mpesaApi, requestMpesaPayment } from "../src/payments.ts";
 import { runOnce } from "../src/email/worker.ts";
 import { Client, orderBody, orderId, pool, resetDb, setMailFailure, staffClient, staffId, bookingBody, STAFF, STAFF_PASSWORD, newKey } from "./helpers.ts";
 
@@ -214,7 +214,7 @@ describe("payments", () => {
     const r = await place();
     ref = r.json.reference;
     id = await orderId(ref);
-    mpesaApi.stkQuery = async () => ({ resultCode: fakeResult.code });
+    mpesaApi.stkQuery = async (cid: string) => ({ resultCode: fakeResult.code, checkoutRequestId: cid });
   });
   const callback = (checkout: string, amount: number, receipt: string, code = 0) => ({
     Body: { stkCallback: { MerchantRequestID: "m-" + checkout, CheckoutRequestID: checkout, ResultCode: code, ResultDesc: "test", CallbackMetadata: { Item: [{ Name: "Amount", Value: amount }, { Name: "MpesaReceiptNumber", Value: receipt }, { Name: "PhoneNumber", Value: 254712000009 }] } } },
@@ -252,40 +252,68 @@ describe("payments", () => {
     assert.equal(await count("select count(*) n from payments where order_id = $1", [id]), 0);
   });
 
-  test("7. an underpayment leaves the order partially paid (KSh 1 never pays KSh 8,999)", async () => {
+  test("7. a notice for less than the requested amount records no money (KSh 1 never pays KSh 8,999)", async () => {
     await request("ws_CO_under", 8999);
     assert.equal((await send(callback("ws_CO_under", 1, "QAA0000004"))).status, 200);
     const o = await orderRow(ref);
-    assert.equal(o.amount_paid, 1);
-    assert.equal(o.payment_status, "partially_paid");
+    assert.equal(o.amount_paid, 0);
+    assert.equal(o.payment_status, "unpaid");
+    assert.equal((await pool.query("select result_code from payment_requests where checkout_request_id = 'ws_CO_under'")).rows[0].result_code, "amount_mismatch");
+    assert.ok(await count("select count(*) n from admin_notifications where type = 'payment_check' and order_id = $1", [id]));
+  });
+
+  test("a notice for more than the requested amount is also held for staff", async () => {
+    await request("ws_CO_over", 8999);
+    await send(callback("ws_CO_over", 9500, "QAA0000006"));
+    assert.equal((await orderRow(ref)).amount_paid, 0);
+  });
+
+  test("a confirmation for a different payment request is not accepted", async () => {
+    mpesaApi.stkQuery = async () => ({ resultCode: "0", checkoutRequestId: "ws_CO_someone_else" });
+    await request("ws_CO_swap", 8999);
+    await send(callback("ws_CO_swap", 8999, "QAA0000007"));
+    mpesaApi.stkQuery = async (cid: string) => ({ resultCode: fakeResult.code, checkoutRequestId: cid });
+    assert.equal((await orderRow(ref)).amount_paid, 0);
   });
 
   test("8. the same payment notification twice records one payment", async () => {
-    await request("ws_CO_rest", 8998);
-    const body = callback("ws_CO_rest", 8998, "QAA0000005");
+    await request("ws_CO_full", 8999);
+    const body = callback("ws_CO_full", 8999, "QAA0000005");
     const [a, b] = await Promise.all([send(body), send(body)]);
     assert.deepEqual([a.status, b.status], [200, 200]);
     assert.equal((await send(body)).status, 200);
-    assert.equal(await count("select count(*) n from payments where order_id = $1", [id]), 2);
+    assert.equal(await count("select count(*) n from payments where order_id = $1", [id]), 1);
     const o = await orderRow(ref);
     assert.equal(o.amount_paid, 8999);
     assert.equal(o.payment_status, "paid");
+    const p = (await pool.query("select source, currency, recorded_by from payments where order_id = $1", [id])).rows[0];
+    assert.deepEqual([p.source, p.currency, p.recorded_by], ["mpesa", "KES", null]);
   });
 
-  test("an overpayment is recorded and flagged for staff", async () => {
-    const r = await place();
-    const oid = await orderId(r.json.reference);
-    await pool.query(`insert into payment_requests (order_id, provider, checkout_request_id, merchant_request_id, amount, phone) values ($1,'mpesa','ws_CO_over','m-ws_CO_over',8999,'254712000009')`, [oid]);
-    await send(callback("ws_CO_over", 9500, "QAA0000006"));
-    const o = (await pool.query("select * from orders where id = $1", [oid])).rows[0];
-    assert.equal(o.payment_status, "paid");
-    assert.equal(o.amount_overpaid, 501);
-    assert.ok(await count("select count(*) n from admin_notifications where type = 'payment_overpaid' and order_id = $1", [oid]));
+  test("a second prompt for an already-paid order is refused", async () => {
+    await assert.rejects(requestMpesaPayment(id, "0712000009"), /already paid/);
   });
 
   test("17. the payment email uses the amount stored in the database", async () => {
     const jobs = (await pool.query("select payload from email_notifications where order_id = $1 and category = 'payment_received' order by created_at", [id])).rows;
-    assert.deepEqual(jobs.map((j) => j.payload.amount), [1, 8998]);
+    assert.deepEqual(jobs.map((j) => j.payload.amount), [8999]);
+  });
+
+  test("partial payments: part-paid orders stay part-paid and cannot be completed", async () => {
+    const r = await place({ install: "none" });
+    const oid = await orderId(r.json.reference);
+    const owner = await staffClient("owner");
+    const act = (action: string, payload: Record<string, unknown> = {}) => owner.post(`/v1/admin/orders/${oid}/actions`, { action, payload });
+    assert.equal((await act("record_payment", { amount: 1, reference: "QCC0000001" })).status, 200);
+    let o = (await pool.query("select * from orders where id = $1", [oid])).rows[0];
+    assert.deepEqual([o.amount_paid, o.payment_status], [1, "partially_paid"]);
+    for (const a of ["confirm", "process", "ready", "dispatch", "deliver"]) assert.equal((await act(a)).status, 200, a);
+    const done = await act("complete");
+    assert.equal(done.status, 409, "completing needs full payment (state rules, plus a second check in the action)");
+    assert.equal((await act("record_payment", { amount: 8998, reference: "QCC0000002" })).status, 200);
+    assert.equal((await act("complete")).status, 200);
+    o = (await pool.query("select * from orders where id = $1", [oid])).rows[0];
+    assert.deepEqual([o.payment_status, o.status], ["paid", "completed"]);
   });
 
   test("staff payments need a recent password and cannot overpay or reuse a reference", async () => {
@@ -461,6 +489,13 @@ describe("reliability and production settings", () => {
     assert.match(res.headers.get("x-request-id") ?? "", /^[0-9a-f-]{36}$/);
     assert.match(res.headers.get("content-security-policy") ?? "", /default-src 'none'/);
     assert.equal(res.headers.get("cache-control"), "no-store");
+  });
+
+  test("a faked visitor-address header does not get a fresh rate limit", async () => {
+    const c = new Client();
+    let last = 0;
+    for (let i = 0; i < 12; i++) last = (await c.post("/v1/admin/login", { email: "nobody@example.com", password: "x" }, { "cf-connecting-ip": `198.51.100.${i}`, "x-forwarded-for": `198.51.100.${i}` })).status;
+    assert.equal(last, 429);
   });
 
   test("rate limits are shared through the database", async () => {

@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { ordersEnabled } from "@/lib/orders/flag";
 
 /*
@@ -20,9 +21,6 @@ const FORWARD_RESPONSE = ["content-type", "cache-control", "retry-after", "x-req
 // When the admin has its own address, admin calls are only bridged from that address.
 const ADMIN_HOST = (process.env.ADMIN_HOST ?? "").toLowerCase();
 
-function clientIp(req: NextRequest) {
-  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-}
 
 async function forward(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const notFound = () => Response.json({ error: "not_found", message: "Not found" }, { status: 404 });
@@ -39,7 +37,7 @@ async function forward(req: NextRequest, ctx: { params: Promise<{ path: string[]
     const v = req.headers.get(h);
     if (v) headers.set(h, v);
   }
-  const ip = clientIp(req);
+  const ip = clientIp(req.headers);
   if (ip) headers.set("x-real-ip", ip);
 
   let upstream: Response;

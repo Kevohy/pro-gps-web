@@ -29,7 +29,8 @@ COPY --from=deps /repo/node_modules ./node_modules
 COPY apps/api/package.json ./
 COPY apps/api/src ./src
 COPY apps/api/migrations ./migrations
-COPY apps/api/scripts ./scripts
+# Only the operator scripts. The development seed (dev-seed.ts) is never shipped.
+COPY apps/api/scripts/create-admin.ts apps/api/scripts/staff-mfa.ts apps/api/scripts/email-check.ts ./scripts/
 
 USER node
 EXPOSE 4000

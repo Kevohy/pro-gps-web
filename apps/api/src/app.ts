@@ -51,8 +51,10 @@ function limited(key: string, max: number, windowMs: number) {
 }
 
 function clientIp(c: Context) {
+  // Only the one header the proxy in front sets is trusted (visitors can send any header).
   if (config.trustProxy) {
-    const h = c.req.header("cf-connecting-ip") ?? c.req.header("x-real-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+    const v = c.req.header(config.clientIpHeader);
+    const h = config.clientIpHeader === "x-forwarded-for" ? v?.split(",").at(-1)?.trim() : v?.trim();
     if (h) return h.slice(0, 64);
   }
   try {

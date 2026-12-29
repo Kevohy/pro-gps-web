@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clientIp as trustedIp } from "./lib/client-ip";
 
 /**
  * First line of defence, before any page renders:
@@ -39,12 +40,7 @@ const MAX_REQUESTS = 300;
 const hits = new Map<string, { count: number; start: number }>();
 
 function clientIp(req: NextRequest) {
-  return (
-    req.headers.get("cf-connecting-ip") ??
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
+  return trustedIp(req.headers) || "unknown";
 }
 
 function rateLimited(ip: string, store = hits, max = MAX_REQUESTS) {
@@ -108,7 +104,9 @@ export function proxy(req: NextRequest) {
         url.pathname = "/admin";
         return NextResponse.redirect(url, 307);
       }
-      if (!adminPath && pathname !== "/robots.txt") return block(404, "Not found");
+      // Besides the admin, only robots.txt and the site's own public images and fonts (logo, icons).
+      const asset = /^\/[\w\-/.]+\.(svg|png|jpe?g|webp|avif|ico|gif|woff2?|webmanifest)$/i.test(pathname);
+      if (!adminPath && !asset && pathname !== "/robots.txt") return block(404, "Not found");
     } else if (adminPath) {
       return block(404, "Not found");
     }

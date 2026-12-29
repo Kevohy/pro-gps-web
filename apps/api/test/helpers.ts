@@ -41,7 +41,7 @@ export class Client {
     this.ip = ip ?? `10.0.${Math.floor(ipCounter / 250)}.${(ipCounter++ % 250) + 1}`;
   }
   async req(method: "GET" | "POST", path: string, body?: unknown, headers: Record<string, string> = {}) {
-    const h: Record<string, string> = { "x-forwarded-for": this.ip, ...headers };
+    const h: Record<string, string> = { "x-real-ip": this.ip, ...headers };
     if (method === "POST") Object.assign(h, { "content-type": "application/json", origin: ORIGIN, "x-requested-with": "protrack" }, headers);
     if (this.cookies.size) h.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
     const res = await app.request(path, { method, headers: h, body: method === "POST" ? JSON.stringify(body ?? {}) : undefined });

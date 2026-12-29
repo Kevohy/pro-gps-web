@@ -47,6 +47,8 @@ export const config = {
     snsTopicArn: env.SES_SNS_TOPIC_ARN ?? "",
   },
 
+  /** The header holding the visitor address (see apps/web/lib/client-ip.ts). Default x-real-ip; the website bridge sets it. */
+  clientIpHeader: (env.CLIENT_IP_HEADER || "x-real-ip").toLowerCase(),
   /** Origins allowed to send admin requests (the console). Default: ALLOWED_ORIGINS. */
   adminOrigins: list(env.ADMIN_ORIGINS).length ? list(env.ADMIN_ORIGINS) : list(env.ALLOWED_ORIGINS).length ? list(env.ALLOWED_ORIGINS) : [trimSlash(env.PUBLIC_SITE_URL || "http://localhost:3007")],
   /** Roles that must use a second sign-in step (authenticator app). */

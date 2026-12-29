@@ -359,9 +359,13 @@ export async function orderAction(staff: Actor & { id: string; role: Role }, ord
           await completeInstallation(c, { order: o, booking: b ?? null }, staff);
           break;
         }
-        case "complete":
+        case "complete": {
+          // A part-paid order is never closed as if it were paid.
+          const owed = o.total - (o.amount_paid - o.amount_refunded);
+          if (owed > 0) throw conflict(`${ksh(owed)} is still owed on this order. Record the verified payment before completing it.`, "payment_outstanding");
           await setOrderStatus(c, o, "completed", "Order completed", staff);
           break;
+        }
         case "cancel": {
           if (!p.reason) throw bad("Give a reason for cancelling.");
           emailKey = await setOrderStatus(c, o, "cancelled", `Order cancelled: ${p.reason}`, staff);

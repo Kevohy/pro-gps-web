@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ShoppingBag, X } from "lucide-react";
 import { cartTotals } from "@/lib/shop/catalog";
@@ -10,6 +11,8 @@ import { trapTab } from "@/lib/shop/focus-trap";
 
 /** Slide-out cart, short notices and the comparison tray. Mounted once in the root layout. */
 export function ShopChrome() {
+  // Not on the admin console: staff have no cart, and on its own address /shop does not exist.
+  if (usePathname()?.startsWith("/admin")) return null;
   return (
     <>
       <CartDrawer />

@@ -203,23 +203,37 @@ export function startWorker() {
   };
 
   // Wake up straight away when a new job is queued, instead of waiting for the next poll.
+  // If the database restarts, this connection is lost: reconnect later instead of crashing
+  // (the regular poll keeps sending email in the meantime).
   let listener: import("pg").PoolClient | undefined;
-  pool.connect().then(async (c) => {
-    listener = c;
-    c.on("notification", (n) => {
-      if (n.channel === "admin_events" && n.payload?.includes("email_notifications") && !stopped) {
-        clearTimeout(timer);
-        timer = setTimeout(loop, 200);
-      }
+  let relisten: ReturnType<typeof setTimeout> | undefined;
+  const listen = () => {
+    pool.connect().then(async (c) => {
+      c.on("error", () => {
+        if (listener === c) listener = undefined;
+        c.release(true);
+        if (!stopped) relisten = setTimeout(listen, 5000);
+      });
+      listener = c;
+      c.on("notification", (n) => {
+        if (n.channel === "admin_events" && n.payload?.includes("email_notifications") && !stopped) {
+          clearTimeout(timer);
+          timer = setTimeout(loop, 200);
+        }
+      });
+      await c.query("listen admin_events");
+    }).catch(() => {
+      if (!stopped) relisten = setTimeout(listen, 5000);
     });
-    await c.query("listen admin_events");
-  }).catch(() => {});
+  };
+  listen();
 
   console.log(`[worker] Email worker started (${config.mail.transport})`);
   void loop();
   return async () => {
     stopped = true;
     clearTimeout(timer);
+    clearTimeout(relisten);
     if (listener) {
       await listener.query("unlisten *").catch(() => {});
       listener.release();

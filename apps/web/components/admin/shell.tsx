@@ -13,6 +13,7 @@ import { roles } from "@/lib/orders/status";
 import { relative } from "@/lib/orders/format";
 import type { AdminNotification, AdminSnapshot } from "@/lib/orders/types";
 import { trapTab } from "@/lib/shop/focus-trap";
+import { siteUrl } from "@/lib/seo";
 
 /* ---------------- sidebar state ---------------- */
 
@@ -527,9 +528,10 @@ function ProfileMenu({ state }: { state: AdminSnapshot | null }) {
             </p>
           </div>
           <div className="p-2">
-            <Link href="/shop" target="_blank" className="flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-ink hover:bg-surface">
+            {/* Full address: in production the console is on its own host, where /shop does not exist. */}
+            <a href={process.env.NODE_ENV === "production" ? `${siteUrl}/shop` : "/shop"} target="_blank" rel="noopener" className="flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-ink hover:bg-surface">
               <ExternalLink size={15} className="text-muted" aria-hidden /> Open the public shop
-            </Link>
+            </a>
             <button type="button" onClick={() => void adminService.logout()} className="flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-ink hover:bg-surface">
               <LogOut size={15} className="text-muted" aria-hidden /> Sign out
             </button>

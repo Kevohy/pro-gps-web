@@ -125,8 +125,9 @@ export const mpesaApi = {
   async stkQuery(checkoutRequestId: string) {
     const ts = timestamp();
     const password = Buffer.from(`${config.mpesa.shortcode}${config.mpesa.passkey}${ts}`).toString("base64");
+    // Asked with OUR shortcode and passkey: a success here means the money reached our merchant account.
     const j = await daraja("/mpesa/stkpushquery/v1/query", { BusinessShortCode: config.mpesa.shortcode, Password: password, Timestamp: ts, CheckoutRequestID: checkoutRequestId });
-    return { resultCode: String(j.ResultCode ?? "") };
+    return { resultCode: String(j.ResultCode ?? ""), checkoutRequestId: String(j.CheckoutRequestID ?? "") };
   },
 };
 
@@ -196,7 +197,9 @@ export async function handleMpesaCallback(pathToken: string, ip: string, raw: un
   let verified: "yes" | "no" | "error" = "no";
   if (success) {
     try {
-      verified = (await mpesaApi.stkQuery(cb.CheckoutRequestID)).resultCode === "0" ? "yes" : "no";
+      const q = await mpesaApi.stkQuery(cb.CheckoutRequestID);
+      // Safaricom must confirm success for this exact payment request.
+      verified = q.resultCode === "0" && q.checkoutRequestId === cb.CheckoutRequestID ? "yes" : "no";
     } catch {
       verified = "error";
     }
@@ -227,9 +230,16 @@ export async function handleMpesaCallback(pathToken: string, ip: string, raw: un
     const amount = Number(item("Amount"));
     const receipt = String(item("MpesaReceiptNumber") ?? "");
     if (!Number.isInteger(amount) || amount <= 0 || !/^[A-Z0-9]{6,20}$/i.test(receipt)) return record("bad_metadata");
-    const r = await applyPayment(c, o, { amount, reference: receipt, source: "mpesa", method: "mpesa", staff: null, note: amount < req.amount ? `Underpaid: expected ${ksh(req.amount)}` : null, allowOverpay: true });
+    // The prompt's amount is set by us and cannot be changed on the phone. A different amount
+    // means a fault or a forged message: keep it for staff to check, record no money.
+    if (amount !== req.amount) {
+      await c.query(`update payment_requests set status = 'unverified', result_code = 'amount_mismatch', updated_at = now() where id = $1`, [req.id]);
+      await adminNotify(c, { type: "payment_check", title: "M-PESA amount to check", lines: [o.reference, `Requested ${ksh(req.amount)}, notice says ${ksh(amount)} (ref ${receipt}). Check the M-PESA statement before recording it.`], href: `/admin/orders/${o.id}`, orderId: o.id, dedupeKey: `mpesa-amount:${req.id}` });
+      return record("amount_mismatch", receipt);
+    }
+    const r = await applyPayment(c, o, { amount, reference: receipt, source: "mpesa", method: "mpesa", staff: null, note: null, allowOverpay: true });
     await c.query(`update payment_requests set status = 'paid', result_code = '0', updated_at = now() where id = $1`, [req.id]);
-    return record(r.duplicate ? "duplicate" : amount < req.amount ? "underpaid" : amount > req.amount ? "overpaid" : "paid", receipt);
+    return record(r.duplicate ? "duplicate" : "paid", receipt);
   });
   if (outcome !== "paid" && outcome !== "duplicate") await securityEvent("payment.callback", { outcome }, outcome === "not_paid" ? "success" : "failure");
   return outcome;
