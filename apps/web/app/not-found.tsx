@@ -105,7 +105,7 @@ function LostRoute() {
 export default function NotFound() {
   return (
     <>
-      <PageTopBar hideBusiness />
+      <PageTopBar />
       <main id="main" tabIndex={-1}>
         <section aria-labelledby="nf-title" className="overflow-hidden">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 min-[400px]:px-5 sm:px-8 sm:py-12 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-12 lg:py-16">
@@ -156,7 +156,7 @@ export default function NotFound() {
           </div>
         </section>
       </main>
-      <SiteFooter hideBusiness />
+      <SiteFooter />
     </>
   );
 }

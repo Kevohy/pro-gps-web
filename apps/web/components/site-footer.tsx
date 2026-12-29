@@ -87,10 +87,7 @@ function StoreBadge({
   );
 }
 
-/** hideBusiness: leave out the business link (used on the 404 page for personal buyers). */
-export function SiteFooter({
-  hideBusiness = false,
-}: { hideBusiness?: boolean } = {}) {
+export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
