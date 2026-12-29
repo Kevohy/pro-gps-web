@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { Check, MessageCircle, ArrowRight, Globe } from "lucide-react";
 import { TrackingPanels } from "@/components/tracking-panels";
 import { PlansPicker } from "@/components/personal/plans-picker";
+import { ShareSection } from "@/components/share-section";
 import { advantages, steps, whatsapp } from "@/lib/personal";
 import { socials } from "@/lib/site";
 
@@ -43,7 +44,7 @@ export function PersonalHero() {
           className="anim-fade-up lg:col-start-1 lg:row-start-2 text-[clamp(1.7rem,7.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink lg:text-[clamp(2.2rem,3.7vw,3.2rem)]"
           style={delay(100)}
         >
-          Track Your Personal Vehicle <span className="text-brand">Anytime, Anywhere</span>
+          Track Your Personal Vehicle <span className="text-feature">Anytime, Anywhere</span>
         </h1>
 
         <div
@@ -66,16 +67,16 @@ export function PersonalHero() {
             Protect what matters most. Real-time GPS tracking for your car, pet or loved ones, with remote
             engine cut-off, geo-fence alerts and a free mobile app, right in the palm of your hand.
           </p>
-          <p className="anim-fade-up text-base sm:mt-3 leading-relaxed text-black" style={delay(260)}>
+          <p className="anim-fade-up text-base sm:mt-3 leading-relaxed text-copy" style={delay(260)}>
             The Protrack GPS app is the app of choice for car tracking among businesses and individuals, with{" "}
             <strong className="font-semibold text-ink">more than 1 million happy users</strong>. Our GPS
             trackers keep your cars, motorcycles and trucks safe and secure, and our monitoring apps give you
             full control to track your vehicles anytime, anywhere.
           </p>
-          <ul className="anim-fade-up mt-4 hidden flex-wrap justify-start gap-x-4 gap-y-1.5 text-[15px] text-black sm:flex" style={delay(320)}>
+          <ul className="anim-fade-up mt-4 hidden flex-wrap justify-start gap-x-4 gap-y-1.5 text-[15px] text-copy sm:flex" style={delay(320)}>
             {["Free installation", "Free mobile app", "24/7 support"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-brand" aria-hidden />
+                <Check className="h-4 w-4 text-accent" aria-hidden />
                 {t}
               </li>
             ))}
@@ -92,7 +93,7 @@ export function PersonalAdvantages() {
     <section aria-labelledby="why-title" className="border-t border-line py-7 sm:py-9 lg:py-10">
       <div className={wrap}>
         <SectionTitle id="why-title" sub="Here is what sets Protrack apart for vehicle owners across Kenya and East Africa.">
-          Why choose <span className="text-brand">Protrack GPS</span>
+          Why choose <span className="text-accent">Protrack GPS</span>
         </SectionTitle>
         <ul className="mt-6 grid gap-4 sm:mt-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {advantages.map((a, i) => (
@@ -120,11 +121,18 @@ export function PersonalPlans() {
     <section id="plans" aria-labelledby="plans-title" className="scroll-mt-4 border-t border-line py-7 sm:py-9 lg:py-10">
       <div className={wrap}>
         <SectionTitle id="plans-title" sub="Starting from KSh 6,999 with free installation. Pick the plan that fits your vehicle and budget.">
-          Find your <span className="text-brand">perfect plan</span>
+          Find your <span className="text-accent">perfect plan</span>
         </SectionTitle>
+        <div className="reveal mt-4 flex justify-center">
+          <ShareSection
+            hash="plans"
+            title="Protrack GPS tracker plans"
+            text="Car GPS tracker plans from KSh 6,999 with free installation in Kenya."
+          />
+        </div>
 
         <PlansPicker />
-        <p className="reveal mt-6 text-center text-[15px] text-black">
+        <p className="reveal mt-6 text-center text-[15px] text-copy">
           Prices in Kenyan shillings. Free installation anywhere in Kenya.
         </p>
       </div>
@@ -138,7 +146,7 @@ export function PersonalSteps() {
     <section aria-labelledby="steps-title" className="border-t border-line py-7 sm:py-9 lg:py-10">
       <div className={wrap}>
         <SectionTitle id="steps-title" sub="Get a GPS tracker from Protrack in 3 easy steps, delivered and installed at your doorstep across Kenya.">
-          It is <span className="text-brand">easier than you think</span>
+          It is <span className="text-accent">easier than you think</span>
         </SectionTitle>
         <div className="mt-6 grid items-center gap-6 sm:mt-8 lg:grid-cols-2 lg:gap-12">
           <div className="reveal mx-auto w-full max-w-[520px]">
@@ -160,7 +168,7 @@ export function PersonalSteps() {
                 )}
                 <IconBadge src={s.icon} tint={s.tint} />
                 <div className="min-w-0 pt-0.5">
-                  <span className="text-sm font-bold uppercase tracking-wider text-brand">Step {i + 1}</span>
+                  <span className="text-sm font-bold uppercase tracking-wider text-accent">Step {i + 1}</span>
                   <h3 className="card-title mt-0.5">{s.title}</h3>
                   <p className="desc mt-1">{s.body}</p>
                 </div>
@@ -196,12 +204,12 @@ function AppBadge({ href, top, bottom, icon, dark = true, external = false }: {
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl px-3 transition-all active:scale-95 sm:w-auto sm:justify-start sm:gap-3 sm:px-5 ${
-        dark ? "bg-ink text-white hover:bg-black" : "border border-line bg-white text-ink hover:border-brand hover:text-brand"
+        dark ? "bg-inverse text-white hover:bg-black" : "border border-line bg-panel text-ink hover:border-brand hover:text-accent"
       }`}
     >
       {icon}
       <span className="min-w-0 text-left leading-tight">
-        <span className={`block text-[11px] ${dark ? "text-white/80" : "text-black"}`}>{top}</span>
+        <span className={`block text-[11px] ${dark ? "text-white/80" : "text-copy"}`}>{top}</span>
         <span className="block whitespace-nowrap text-[16px] font-semibold">{bottom}</span>
       </span>
     </a>
@@ -221,7 +229,7 @@ export function PersonalApp() {
       <div className={`${wrap} grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-x-12 lg:gap-y-0`}>
         <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
           <h2 id="app-title" className="section-title reveal">
-            Get our platform <span className="text-brand">app now</span>
+            Get our platform <span className="text-feature">app now</span>
           </h2>
           <p className="desc reveal mt-3" style={delay(80)}>
             One app for everything. Use Protrack on your phone or computer and get the full experience,
@@ -243,7 +251,7 @@ export function PersonalApp() {
         <div className="lg:col-start-2 lg:row-start-2 lg:self-start">
           <ul className="reveal grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-3 lg:mt-6" style={delay(160)}>
             {appPerks.map((t) => (
-              <li key={t.text} className="flex items-center gap-2.5 rounded-2xl border border-line bg-white p-3 sm:gap-3 sm:p-3.5">
+              <li key={t.text} className="flex items-center gap-2.5 rounded-2xl border border-line bg-panel p-3 sm:gap-3 sm:p-3.5">
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 sm:h-10 sm:w-10 ${t.tint}`}>
                   <Image src={t.icon} alt="" width={22} height={22} className="h-5 w-5 sm:h-[22px] sm:w-[22px]" />
                 </span>
@@ -263,7 +271,7 @@ export function PersonalApp() {
                 href="https://protrack365.com"
                 top="Open in your browser"
                 bottom="Web platform"
-                icon={<Globe className="h-6 w-6 shrink-0 text-brand" aria-hidden />}
+                icon={<Globe className="h-6 w-6 shrink-0 text-accent" aria-hidden />}
                 dark={false}
                 external
               />
@@ -326,7 +334,7 @@ export function PersonalSupport() {
     <section aria-labelledby="support-title" className="border-t border-line py-7 sm:py-9 lg:py-10">
       <div className={wrap}>
         <SectionTitle id="support-title" sub="Our team is ready to help, before and after your purchase.">
-          Get support from <span className="text-brand">our experts</span>
+          Get support from <span className="text-accent">our experts</span>
         </SectionTitle>
         <div className="mt-6 grid gap-4 sm:mt-7 md:grid-cols-2 md:gap-5">
           <SupportCard

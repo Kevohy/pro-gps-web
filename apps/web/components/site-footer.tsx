@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
 import { contact, resources, socials } from "@/lib/site";
@@ -76,7 +77,7 @@ function StoreBadge({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white px-3 py-1.5 transition-colors hover:border-gold"
+      className="flex items-center gap-2.5 rounded-xl border border-line bg-panel px-3 py-1.5 transition-colors hover:border-brand"
     >
       <span className="text-ink">{icon}</span>
       <span className="leading-tight">
@@ -93,18 +94,16 @@ export function SiteFooter() {
   return (
     <footer
       id="contact"
-      className="scroll-mt-4 bg-navy text-white"
+      className="scroll-mt-4 border-t border-line bg-surface text-ink"
       aria-labelledby="footer-title"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:px-8 sm:py-9 lg:grid-cols-[1.3fr_0.8fr_1fr_1.3fr] lg:gap-8 lg:py-10">
         <div className="col-span-2 lg:col-span-1">
-          <p id="footer-title" className="text-3xl font-extrabold text-brand">
-            PROTRACK
-          </p>
-          <p className="mt-3 text-base text-white">
+          <Image id="footer-title" src="/logo.svg" alt="Protrack" width={162} height={24} />
+          <p className="mt-3 text-base text-ink">
             Professional GPS Tracking Solution Provider
           </p>
-          <p className="mt-1 text-base font-bold text-gold">
+          <p className="mt-1 text-base font-bold text-accent">
             Make GPS Business Simple
           </p>
 
@@ -116,7 +115,7 @@ export function SiteFooter() {
                   aria-label={s.label}
                   target={s.href.startsWith("http") ? "_blank" : undefined}
                   rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:border-gold hover:bg-gold hover:text-ink"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-ink transition-colors hover:border-brand hover:bg-brand hover:text-navy"
                 >
                   {s.icon}
                 </a>
@@ -126,7 +125,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-accent">
             Quick links
           </p>
           <ul className="mt-2 text-base">
@@ -135,7 +134,7 @@ export function SiteFooter() {
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="flex min-h-11 items-center text-white/85 hover:text-gold"
+                    className="flex min-h-11 items-center text-copy hover:text-accent"
                   >
                     {l.label}
                   </Link>
@@ -145,7 +144,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-accent">
             Resources
           </p>
           <ul className="mt-2 text-base">
@@ -155,10 +154,10 @@ export function SiteFooter() {
                   href={r.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 text-white/85 hover:text-gold"
+                  className="inline-flex min-h-11 items-center gap-2 text-copy hover:text-accent"
                 >
                   {r.label}
-                  <ExternalLink className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+                  <ExternalLink className="h-4 w-4 shrink-0 text-accent" aria-hidden />
                 </a>
               </li>
             ))}
@@ -166,29 +165,29 @@ export function SiteFooter() {
         </div>
 
         <div className="col-span-2 lg:col-span-1">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gold">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-accent">
             Get in touch
           </p>
           <ul className="mt-2 text-base">
             <li>
-              <a href={`tel:${contact.phoneHref}`} className="flex min-h-11 items-center gap-3 text-white/85 hover:text-gold">
-                <Phone className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+              <a href={`tel:${contact.phoneHref}`} className="flex min-h-11 items-center gap-3 text-copy hover:text-accent">
+                <Phone className="h-5 w-5 shrink-0 text-accent" aria-hidden />
                 {contact.phone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${contact.email}`} className="flex min-h-11 items-center gap-3 text-[15px] text-white/85 hover:text-gold">
-                <Mail className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+              <a href={`mailto:${contact.email}`} className="flex min-h-11 items-center gap-3 text-[15px] text-copy hover:text-accent">
+                <Mail className="h-5 w-5 shrink-0 text-accent" aria-hidden />
                 {contact.email}
               </a>
             </li>
-            <li className="flex items-center gap-3 text-white/85">
-              <MapPin className="h-5 w-5 shrink-0 text-gold" aria-hidden />
+            <li className="flex items-center gap-3 text-copy">
+              <MapPin className="h-5 w-5 shrink-0 text-accent" aria-hidden />
               {contact.location}
             </li>
           </ul>
 
-          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-gold">
+          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-accent">
             Get the app
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
@@ -220,7 +219,7 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="border-t border-white/15 py-5 text-sm text-white/70">
+        <div className="border-t border-line py-5 text-sm text-muted">
           <p>© {year} Protrack GPS. All rights reserved.</p>
         </div>
       </div>

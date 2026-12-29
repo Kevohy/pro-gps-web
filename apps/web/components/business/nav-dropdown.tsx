@@ -20,24 +20,24 @@ export function NavItemRow({
   const inner = (
     <>
       <span
-        className={`flex shrink-0 items-center justify-center bg-[#f7f8fa] ring-1 ring-line ${box}`}
+        className={`flex shrink-0 items-center justify-center bg-surface ring-1 ring-line ${box}`}
       >
-        <Image src={item.icon} alt="" width={44} height={44} className={img} />
+        <Image src={item.icon} alt="" width={44} height={44} className={`menu-art ${img}`} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span
-            className={`text-base font-semibold ${item.href ? "text-ink group-hover/item:text-brand-dark" : "text-ink/60"} transition-colors`}
+            className={`text-base font-semibold ${item.href ? "text-ink group-hover/item:text-accent" : "text-muted"} transition-colors`}
           >
             {item.title}
           </span>
           {!item.href && (
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand">
+            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-accent">
               Coming soon
             </span>
           )}
         </span>
-        <span className="block text-sm text-black">{item.sub}</span>
+        <span className="block text-sm text-copy">{item.sub}</span>
       </span>
     </>
   );
@@ -107,8 +107,8 @@ export function NavDropdown({
         aria-controls={id}
         className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold xl:px-4 transition-colors ${
           open
-            ? "text-brand"
-            : "text-white hover:text-brand"
+            ? "text-accent"
+            : "text-ink hover:text-accent"
         }`}
       >
         {label}
@@ -123,7 +123,7 @@ export function NavDropdown({
           open ? "visible opacity-100" : "invisible -translate-y-1 opacity-0"
         }`}
       >
-        <ul className="rounded-3xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(24,22,23,0.35)] ring-1 ring-line">
+        <ul className="rounded-3xl bg-panel p-2 shadow-[0_24px_60px_-20px_rgba(24,22,23,0.35)] ring-1 ring-line">
           {items.map((it, i) => (
             <li key={it.title} className={i > 0 ? "border-t border-line" : ""}>
               <NavItemRow item={it} onPick={() => setOpen(false)} />

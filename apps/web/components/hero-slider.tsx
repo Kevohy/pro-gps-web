@@ -31,14 +31,13 @@ export function HeroSlider({
   }, [index, playing, held, count]);
 
   const arrow =
-    "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-navy/50 text-white transition-colors hover:bg-gold hover:text-ink min-[1440px]:flex";
+    "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-panel/90 text-ink shadow-sm transition-colors hover:bg-brand hover:text-navy min-[1440px]:flex";
 
   return (
     <section
-      data-dark
       aria-roledescription="carousel"
       aria-label="Protrack highlights"
-      className="relative touch-pan-y overflow-clip bg-navy text-white"
+      className="relative touch-pan-y overflow-clip bg-page text-ink"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -81,7 +80,7 @@ export function HeroSlider({
         <ChevronRight className="h-5 w-5" aria-hidden />
       </button>
 
-      <div className="absolute inset-x-0 bottom-1 z-10 flex items-center justify-center">
+      <div className="absolute inset-x-0 bottom-2 z-10 flex items-center justify-center">
         {labels.map((label, i) => (
           <button
             key={label}
@@ -93,7 +92,7 @@ export function HeroSlider({
           >
             <span
               className={`block h-2 rounded-full transition-all ${
-                i === index ? "w-6 bg-gold" : "w-2 bg-white/60 group-hover:bg-white"
+                i === index ? "w-6 bg-feature" : "w-2 bg-muted/55 group-hover:bg-ink"
               }`}
             />
           </button>
@@ -102,7 +101,7 @@ export function HeroSlider({
           type="button"
           aria-label={playing ? "Pause slides" : "Play slides"}
           onClick={() => setPlaying((p) => !p)}
-          className="flex h-6 w-8 items-center justify-center text-white/70 hover:text-white"
+          className="flex h-6 w-8 items-center justify-center text-muted hover:text-ink"
         >
           {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
         </button>

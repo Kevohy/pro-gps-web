@@ -130,7 +130,7 @@ function ImageSlot({
           <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(24,22,23,0.12)_1px,transparent_1px)] [background-size:16px_16px]" />
           <div className="absolute -right-10 -bottom-10 h-40 w-40 rounded-full bg-white/60" />
           <div className="absolute -left-8 -top-8 h-28 w-28 rounded-full bg-white/50" />
-          <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(24,22,23,0.35)] ring-1 ring-line sm:h-28 sm:w-28">
+          <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-panel shadow-[0_18px_40px_-18px_rgba(24,22,23,0.35)] ring-1 ring-line sm:h-28 sm:w-28">
             <Image
               src={icon}
               alt=""
@@ -164,7 +164,7 @@ export function SupplierHero() {
             style={delay(100)}
           >
             Start your GPS tracking business{" "}
-            <span className="text-brand">with Protrack</span>
+            <span className="text-feature">with Protrack</span>
           </h1>
           <p
             className="lead anim-fade-up mt-4 max-w-xl"
@@ -186,13 +186,13 @@ export function SupplierHero() {
             sizes="(max-width: 1024px) 100vw, 600px"
             className="aspect-[3/2] h-auto w-full rounded-2xl border border-line object-cover sm:rounded-3xl lg:aspect-[4/3]"
           />
-          <div className="absolute bottom-3 left-3 right-3 grid grid-cols-3 gap-2 rounded-2xl bg-white/95 p-2.5 shadow-lg ring-1 ring-line backdrop-blur sm:bottom-4 sm:left-4 sm:right-auto sm:gap-5 sm:px-5 sm:py-3">
+          <div className="absolute bottom-3 left-3 right-3 grid grid-cols-3 gap-2 rounded-2xl bg-panel/95 p-2.5 shadow-lg ring-1 ring-line backdrop-blur sm:bottom-4 sm:left-4 sm:right-auto sm:gap-5 sm:px-5 sm:py-3">
             {stats.map((s) => (
               <div key={s.label} className="text-center sm:text-left">
-                <p className="text-lg font-bold leading-none text-brand sm:text-2xl">
+                <p className="text-lg font-bold leading-none text-accent sm:text-2xl">
                   <CountUp value={s.value} />
                 </p>
-                <p className="mt-1 text-[11px] font-medium leading-tight text-black sm:text-xs">
+                <p className="mt-1 text-[11px] font-medium leading-tight text-copy sm:text-xs">
                   {s.label}
                 </p>
               </div>
@@ -202,7 +202,7 @@ export function SupplierHero() {
 
         <div className="lg:col-start-1 lg:row-start-2">
           <ul
-            className="anim-fade-up grid gap-2 text-[15px] text-black sm:grid-cols-2 sm:text-base"
+            className="anim-fade-up grid gap-2 text-[15px] text-copy sm:grid-cols-2 sm:text-base"
             style={delay(240)}
           >
             {[
@@ -212,7 +212,7 @@ export function SupplierHero() {
               "Local technical support",
             ].map((t) => (
               <li key={t} className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-navy">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
                 </span>
                 {t}
@@ -256,7 +256,7 @@ export function SupplierModels() {
           id="models-title"
           sub="Three ways to grow with Protrack. Pick the one that fits your business today and switch as you grow."
         >
-          How Protrack <span className="text-brand">grows your business</span>
+          How Protrack <span className="text-accent">grows your business</span>
         </SectionHead>
         <ul className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-3 md:gap-5">
           {partnerModels.map((m, i) => (
@@ -310,17 +310,17 @@ export function SupplierOneStop() {
             sub="One supplier for trackers, the tracking platform and data SIM cards, with white label, OEM and localisation in 18 languages."
           >
             One-stop GPS supply with{" "}
-            <span className="text-brand">lower communication costs</span>
+            <span className="text-accent">lower communication costs</span>
           </SectionHead>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {oneStop.map((o, i) => (
               <li
                 key={o.title}
-                className="reveal rounded-2xl border border-line bg-white p-4"
+                className="reveal rounded-2xl border border-line bg-panel p-4"
                 style={delay(i * 80)}
               >
                 <p className="flex items-center gap-2 text-base font-semibold text-ink">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-navy">
                     <Check
                       className="h-3.5 w-3.5"
                       strokeWidth={3}
@@ -329,7 +329,7 @@ export function SupplierOneStop() {
                   </span>
                   {o.title}
                 </p>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-black">
+                <p className="mt-1.5 text-[15px] leading-relaxed text-copy">
                   {o.body}
                 </p>
               </li>
@@ -368,15 +368,15 @@ export function SupplierOneStop() {
                       className="h-7 w-7 shrink-0"
                     />
                   ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-extrabold text-ink">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-extrabold text-navy">
                       P
                     </span>
                   )}
                   <p
                     className={`max-w-[82%] rounded-2xl px-3 py-2 text-[13px] leading-snug ${
                       c.from === "us"
-                        ? "rounded-br-sm bg-brand text-ink"
-                        : "rounded-bl-sm bg-white text-ink ring-1 ring-line"
+                        ? "rounded-br-sm bg-brand text-navy"
+                        : "rounded-bl-sm bg-panel text-ink ring-1 ring-line"
                     }`}
                   >
                     <span className="sr-only">
@@ -408,7 +408,7 @@ export function SupplierCustom() {
             sub="From GPS pre-installed motorcycles to large fleet management, we use our project experience to suggest the right setup and pricing that helps you stand out from the competition."
           >
             Custom projects in{" "}
-            <span className="text-brand">software and hardware</span>
+            <span className="text-accent">software and hardware</span>
           </SectionHead>
           <div className="reveal mt-5" style={delay(100)}>
             <Tags items={customTags} wide />
@@ -438,7 +438,7 @@ export function SupplierProducts() {
           id="products-title"
           sub="GPS hardware and software built for businesses, resellers and fleet operators across Kenya and East Africa."
         >
-          Our products <span className="text-brand">and services</span>
+          Our products <span className="text-accent">and services</span>
         </SectionHead>
         <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2 md:gap-5">
           <article
@@ -459,7 +459,7 @@ export function SupplierProducts() {
                   size="lg"
                 />
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-brand">
+                  <p className="text-sm font-bold uppercase tracking-wider text-accent">
                     Hardware
                   </p>
                   <h3 className="card-title">
@@ -478,7 +478,7 @@ export function SupplierProducts() {
               </div>
               <a
                 href="/gps-trackers"
-                className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-brand hover:text-brand"
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-accent hover:underline"
               >
                 View all GPS trackers
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -504,7 +504,7 @@ export function SupplierProducts() {
                   size="lg"
                 />
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-brand">
+                  <p className="text-sm font-bold uppercase tracking-wider text-accent">
                     Software
                   </p>
                   <h3 className="card-title">
@@ -531,7 +531,7 @@ export function SupplierProducts() {
                 href="https://www.protrack365.com/supportlist/devicelist.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-brand hover:text-brand"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-accent hover:underline"
               >
                 See all 650+ supported devices
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -553,7 +553,7 @@ export function SupplierStart() {
           id="start-title"
           sub="Getting started takes three simple steps."
         >
-          Start your GPS business <span className="text-brand">in 3 steps</span>
+          Start your GPS business <span className="text-accent">in 3 steps</span>
         </SectionHead>
         <ol className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-3 md:gap-5">
           {startSteps.map((s, i) => (
@@ -564,7 +564,7 @@ export function SupplierStart() {
             >
               <IconBadge src={s.icon} tint={s.tint} />
               <div className="md:mt-4">
-                <p className="text-sm font-bold uppercase tracking-wider text-brand">
+                <p className="text-sm font-bold uppercase tracking-wider text-accent">
                   Step {i + 1}
                 </p>
                 <h3 className="card-title mt-0.5">
@@ -581,7 +581,7 @@ export function SupplierStart() {
         <div className="reveal mt-8 rounded-3xl bg-brand-50 p-6 text-center ring-1 ring-brand/15 sm:p-10">
           <h3 className="text-[clamp(1.5rem,6vw,2.25rem)] font-bold leading-tight text-ink">
             Ready to start your{" "}
-            <span className="text-brand">GPS business?</span>
+            <span className="text-accent">GPS business?</span>
           </h3>
           <p className="lead mx-auto mt-3 max-w-xl">
             Talk to our partnership team today. We will answer your questions
@@ -599,7 +599,7 @@ export function SupplierStart() {
             </a>
             <a
               href={`mailto:${contact.email}?subject=GPS%20partnership`}
-              className={`${ghostBtn} bg-white`}
+              className={`${ghostBtn} bg-panel`}
             >
               <Mail className="h-5 w-5" aria-hidden />
               Email us

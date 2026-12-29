@@ -7,30 +7,80 @@
   --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: #f18d1d;
-  --color-gold: #f18d1d;
-  --color-brand-dark: #f18d1d; /* same orange as the logo */
-  --color-brand-50: #fff4e5;
-  --color-brand-100: #ffe2b8;
   --color-navy: #101a2e;
-  --color-navy-50: #eef1f7;
-  --color-ink: #101a2e;
-  --color-muted: #5b5f66;
-  --color-line: #e7e8ea;
-  --color-surface: #f7f8fa;
+  --color-page: #ffffff;
+  --color-panel: #ffffff;
+  --color-surface: #f3f6fa;
+  --color-ink: #101d33;
+  --color-copy: #374961;
+  --color-muted: #53647b;
+  --color-line: #dce3ed;
+  --color-accent: #a64804;
+  --color-feature: #c25400;
+  --color-brand-50: #fff4e7;
+  --color-brand-100: #ffdcaf;
+  --color-inverse: #13243e;
+  --color-action-hover: #ffa948;
+}
+
+/* The logo, CTA fills, and text on photography keep their original colours. */
+:root {
+  color-scheme: light;
+  --hero-edge: #e6eef7;
+  --hero-photo: 0.42;
+  --route: #d96600;
+  --rail: #eaf0f6;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-page: #091220;
+  --color-panel: #142238;
+  --color-surface: #0e1b2e;
+  --color-ink: #f4f8ff;
+  --color-copy: #c4d0e1;
+  --color-muted: #a5b6cd;
+  --color-line: #2a3c55;
+  --color-accent: #ffac54;
+  --color-feature: #ffa242;
+  --color-brand-50: #35271f;
+  --color-brand-100: #644124;
+  --color-inverse: #23395a;
+  --hero-edge: #142945;
+  --hero-photo: 0.79;
+  --route: #ff9e35;
+  --rail: #1b2b42;
+  --color-sky-50: #16334a;
+  --color-amber-50: #392c19;
+  --color-orange-50: #39291d;
+  --color-rose-50: #3d2332;
+  --color-violet-50: #2e294e;
+  --color-emerald-50: #103b34;
+  --color-sky-100: #285067;
+  --color-amber-100: #60411b;
+  --color-orange-100: #67422a;
+  --color-rose-100: #64324d;
+  --color-violet-100: #4d467b;
+  --color-emerald-100: #1d544c;
 }
 
 html {
+  background: var(--color-page);
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-white text-ink antialiased;
+  @apply bg-page text-ink antialiased;
   font-family: var(--font-sans);
+}
+
+:root.switching-theme * {
+  transition: none !important;
 }
 
 ::selection {
   background: var(--color-brand);
-  color: #fff;
+  color: var(--color-navy);
 }
 
 @keyframes float-dot {
@@ -115,74 +165,18 @@ html:has(header.sticky) {
   scroll-padding-top: 5rem;
 }
 
-/* ===== Dark mode (html.dark, set by ThemeToggle) =====
-   Swaps the palette. Sections that are always dark (slider, footer) and
-   orange buttons keep their normal colours. */
-.dark {
-  color-scheme: dark;
-  --color-ink: #eef2f8;
-  --color-black: #c6cfdd;
-  --color-muted: #a3aec0;
-  --color-line: #2a3650;
-  --color-surface: #0b1220;
-  --color-brand-50: #2c2213;
-  --color-brand-100: #4a3617;
-  --color-sky-50: #12283a;
-  --color-amber-50: #2c2413;
-  --color-orange-50: #2e2114;
-  --color-rose-50: #331b24;
-  --color-violet-50: #241f3d;
-  --color-emerald-50: #11291f;
-}
-.dark body {
-  background: #0f172a;
-}
-.dark #mobile-menu {
-  background: #000;
-}
-.dark :is(.bg-white, .bg-white\/95, .card, .btn-secondary):not([data-dark] *, footer *) {
-  background-color: #18233a;
-}
-.dark
-  :is(
-    [data-dark],
-    footer,
-    .bg-brand,
-    .bg-gold,
-    .btn-primary,
-    .skip-link,
-    .btn-secondary:hover,
-    .hover\:bg-brand:hover
-  ) {
-  --color-ink: #101a2e;
-  --color-black: #000;
-  --color-line: #e7e8ea;
-  --color-muted: #5b5f66;
-}
-.dark .btn-secondary:hover {
-  background-color: var(--color-brand);
-}
-.dark :is(.text-ink\/45, .text-ink\/50, .text-black\/45) {
-  color: var(--color-muted);
-}
-.dark .bg-ink {
-  --color-ink: #2a3a5c;
-}
+/* Preserve product images on their original studio backdrops. */
 .dark .mix-blend-multiply {
   mix-blend-mode: normal;
 }
 
-/* Visible keyboard focus everywhere (WCAG 2.4.7) */
 :focus-visible {
-  outline: 3px solid var(--color-brand);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
-header :focus-visible,
-footer :focus-visible,
 [data-dark] :focus-visible {
-  outline-color: #ffffff;
+  outline-color: #fff;
 }
-
 /* Skip link */
 .skip-link {
   position: absolute;
@@ -193,7 +187,7 @@ footer :focus-visible,
   background: var(--color-brand);
   padding: 0.75rem 1.25rem;
   font-weight: 600;
-  color: var(--color-ink);
+  color: var(--color-navy);
   transition: top 0.15s;
 }
 .skip-link:focus {
@@ -205,16 +199,16 @@ footer :focus-visible,
   .btn {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors active:scale-95;
   }
-  /* amber fill, dark text. Hover: navy fill, white text */
+  /* Keep dark lettering on orange in both palettes. */
   .btn-primary {
-    @apply bg-brand text-ink shadow-[0_10px_30px_-12px_rgba(241,141,29,0.8)] hover:bg-ink hover:text-white;
+    @apply bg-brand text-navy shadow-[0_10px_30px_-12px_rgba(241,141,29,0.8)] hover:bg-action-hover;
   }
   /* outline. Hover: amber fill, dark text */
   .btn-secondary {
-    @apply border border-ink/15 bg-white text-ink hover:border-brand hover:bg-brand hover:text-ink;
+    @apply border border-ink/15 bg-panel text-ink hover:border-brand hover:bg-brand hover:text-navy;
   }
   .card {
-    @apply rounded-3xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:border-brand/50 hover:shadow-[0_12px_32px_-12px_rgba(16,24,40,0.15)] sm:p-7;
+    @apply rounded-3xl border border-line bg-panel p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:border-brand/50 hover:shadow-[0_12px_32px_-12px_rgba(16,24,40,0.15)] sm:p-7;
   }
   .card-title {
     @apply text-xl font-semibold leading-snug text-ink sm:text-2xl;
@@ -228,10 +222,96 @@ footer :focus-visible,
   }
   /* description text inside cards and sections */
   .desc {
-    @apply text-base leading-relaxed text-black sm:text-[17px];
+    @apply text-base leading-relaxed text-copy sm:text-[17px];
   }
   /* intro text under a heading */
   .lead {
-    @apply text-[17px] leading-relaxed text-black sm:text-lg;
+    @apply text-[17px] leading-relaxed text-copy sm:text-lg;
   }
+}
+
+/* Both mode controls have a 44px hit area. CSS mirrors the pre-paint choice
+   even before React hydrates the buttons' pressed states. */
+.theme-choice {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+}
+.theme-choice::before,
+.theme-choice::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: -1;
+}
+.theme-choice::before {
+  inset: 2px 0;
+  background: var(--rail);
+  border: 1px solid var(--color-line);
+}
+.theme-choice::after {
+  inset: 6px auto 6px 4px;
+  width: 40px;
+  background: var(--color-page);
+  box-shadow: 0 1px 4px #0a17272b;
+}
+.dark .theme-choice::after {
+  transform: translateX(40px);
+  background: #344b69;
+}
+.theme-choice button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: inherit;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.theme-choice button:first-child { padding-left: 4px; }
+.theme-choice button:last-child { padding-right: 4px; }
+:root:not(.dark) .theme-choice button:first-child { color: var(--color-feature); }
+.dark .theme-choice button:last-child { color: #fff; }
+.theme-choice button:hover { color: var(--color-accent); }
+
+.dark .menu-art {
+  /* The supplied line icons have a fixed graphite stroke. */
+  filter: brightness(1.95) saturate(.82);
+}
+
+.hero-photo {
+  opacity: var(--hero-photo);
+}
+.hero-wash {
+  background:
+    linear-gradient(95deg, var(--color-page) 5%, color-mix(in srgb, var(--color-page) 98%, transparent) 36%,
+      color-mix(in srgb, var(--color-page) 91%, transparent) 52%,
+      color-mix(in srgb, var(--hero-edge) 51%, transparent) 76%,
+      color-mix(in srgb, var(--hero-edge) 40%, transparent)),
+    linear-gradient(0deg, var(--color-page), transparent 24%);
+}
+.signal-route {
+  position: absolute;
+  width: 178%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-muted);
+}
+@media (max-width: 47.99rem) {
+  .hero-wash {
+    background:
+      linear-gradient(170deg, var(--color-page) 6%, transparent 75%),
+      linear-gradient(95deg, var(--color-page) 4%, color-mix(in srgb, var(--color-page) 91%, transparent) 51%, color-mix(in srgb, var(--hero-edge) 46%, transparent) 92%),
+      linear-gradient(0deg, var(--color-page), transparent 33%);
+  }
+  .signal-route { width: 150%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-choice::after { transition: transform .19s ease, background-color .19s ease; }
+}
+@media (forced-colors: active) {
+  .theme-choice button[aria-pressed="true"] { outline: 2px solid ButtonText; }
 }

@@ -10,7 +10,7 @@ import { NavDropdown, NavItemRow } from "@/components/business/nav-dropdown";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const contactCls =
-  "items-center justify-center rounded-lg bg-brand font-semibold text-ink transition-colors hover:bg-white";
+  "items-center justify-center rounded-xl bg-brand font-semibold text-navy transition-colors hover:bg-action-hover";
 
 /** Top bar used on every page: logo, menus, dark mode and contact.
  *  The Home link shows on every page except the home page. */
@@ -38,15 +38,15 @@ export function SiteHeader() {
 
   return (
     <>
-      {/* Solid at the top of the page, dark glass once scrolled. */}
+      {/* Solid at the top, translucent in the selected theme when scrolled. */}
       <header
         className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
           scrolled && !open
-            ? "border-white/20 bg-[#000]/70 shadow-lg backdrop-blur-xl backdrop-saturate-150"
-            : "border-white/10 bg-[#000]"
+            ? "border-line bg-page/95 shadow-md backdrop-blur-xl"
+            : "border-line bg-page"
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px]">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-3 sm:px-8 lg:h-[72px]">
           <Link
             href="/"
             className="inline-flex min-h-11 shrink-0 items-center"
@@ -58,7 +58,7 @@ export function SiteHeader() {
               width={319}
               height={47}
               priority
-              className="h-6 w-auto"
+              className="h-auto w-[min(42vw,162px)] lg:w-[152px] xl:w-[166px]"
             />
           </Link>
 
@@ -67,7 +67,7 @@ export function SiteHeader() {
               {showHome && (
                 <Link
                   href="/"
-                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-[15px] font-semibold text-white transition-colors hover:text-brand xl:px-4"
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent xl:px-4"
                 >
                   Home
                 </Link>
@@ -78,17 +78,17 @@ export function SiteHeader() {
             </div>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2 xl:gap-4">
             <ThemeToggle />
             <a
               href="#contact"
-              className={`hidden min-h-11 whitespace-nowrap px-5 text-[15px] sm:inline-flex ${contactCls}`}
+              className={`hidden min-h-11 whitespace-nowrap px-4 text-[15px] sm:inline-flex ${contactCls}`}
             >
               Contact us
             </a>
             <button
               type="button"
-              className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
+              className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -102,7 +102,7 @@ export function SiteHeader() {
 
       <div
         id="mobile-menu"
-        className={`fixed inset-x-0 top-14 bottom-0 z-50 overflow-y-auto bg-black px-5 pb-8 pt-4 transition-[opacity,visibility] duration-200 sm:px-8 lg:hidden ${
+        className={`fixed inset-x-0 top-14 bottom-0 z-50 overflow-y-auto bg-surface px-5 pb-8 pt-4 transition-[opacity,visibility] duration-200 sm:px-8 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
@@ -111,7 +111,7 @@ export function SiteHeader() {
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="flex min-h-14 items-center rounded-2xl bg-white px-4 text-[17px] font-semibold text-ink"
+              className="flex min-h-14 items-center rounded-2xl bg-panel px-4 text-[17px] font-semibold text-ink"
             >
               Home
             </Link>
@@ -120,12 +120,12 @@ export function SiteHeader() {
             <details
               key={m.label}
               name="mobile-menu"
-              className="group overflow-hidden rounded-2xl bg-white"
+              className="group overflow-hidden rounded-2xl bg-panel"
             >
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 {m.label}
                 <ChevronDown
-                  className="h-5 w-5 text-brand transition-transform group-open:rotate-180"
+                  className="h-5 w-5 text-accent transition-transform group-open:rotate-180"
                   aria-hidden
                 />
               </summary>

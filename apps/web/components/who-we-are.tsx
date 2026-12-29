@@ -35,12 +35,12 @@ export function WhoWeAre() {
     <section
       id="about"
       aria-labelledby="who-title"
-      className="scroll-mt-4 bg-white"
+      className="scroll-mt-4 bg-page pt-8 sm:pt-10 lg:pt-14"
     >
       <div className="mx-auto grid max-w-7xl gap-5 px-5 pb-6 sm:gap-6 sm:px-8 sm:pb-7 lg:pb-9 xl:grid-cols-[1fr_1.15fr] xl:gap-x-12">
         <div className="grid gap-4 md:grid-cols-2 md:gap-x-10 xl:flex xl:flex-col xl:justify-between xl:gap-4">
           <div>
-            <p className="font-semibold text-brand-dark">Who We Are</p>
+            <p className="font-semibold text-accent">Who We Are</p>
             <h2
               id="who-title"
               className="mt-1 text-balance text-[1.7rem] font-semibold leading-tight text-ink sm:text-4xl xl:text-[3.25rem] xl:leading-[1.2]"
@@ -65,7 +65,7 @@ export function WhoWeAre() {
               key={title}
               className="rounded-2xl border border-line bg-surface p-4 max-[359px]:flex max-[359px]:gap-3 transition-colors hover:border-brand sm:p-5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-accent">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <div className="min-[360px]:mt-3">

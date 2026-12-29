@@ -32,10 +32,10 @@ export function WhatWeDeliver() {
   return (
     <section
       aria-labelledby="deliver-title"
-      className="bg-white py-6 sm:py-7 lg:py-9"
+      className="bg-page py-6 sm:py-7 lg:py-9"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <p className="font-semibold text-brand-dark">What We Deliver</p>
+        <p className="font-semibold text-accent">What We Deliver</p>
         <h2
           id="deliver-title"
           className="mt-1 text-balance text-[1.7rem] font-semibold leading-tight text-ink sm:text-4xl xl:text-[2.6rem]"
