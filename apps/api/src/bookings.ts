@@ -1,10 +1,10 @@
 import type pg from "pg";
 import { one, pool, q, tx } from "./db.ts";
-import { bookingActionsFor, bookingCustomerText, bookingLabel, canBooking, SLOTS, type BookingAction, type BookingState, type BookingStatus, type Role, type SlotId } from "./domain.ts";
+import { bookingActionsFor, bookingCustomerText, bookingLabel, SLOTS, type BookingAction, type BookingState, type BookingStatus, type SlotId } from "./domain.ts";
 import { queueBookingCustomerEmail, queueNewBookingEmails, enqueue, bookingPayload } from "./email/outbox.ts";
-import { assignTechnicianTo, completeInstallation, emailSummary, resendWithin, technicianClash } from "./orders.ts";
+import { completeInstallation, emailSummary, resendWithin } from "./orders.ts";
 import { activity, adminNotify, bookingHistory, customerFor, orderHistory, type Actor } from "./records.ts";
-import { bad, conflict, forbidden, fmtDay, nairobiToday, nairobiYear, notFound, sha256, stableHash, token } from "./util.ts";
+import { bad, conflict, fmtDay, nairobiToday, nairobiYear, notFound, sha256, stableHash, token } from "./util.ts";
 import type { ActionPayload, BookingInput } from "./validate.ts";
 
 type Row = Record<string, any>;
@@ -105,7 +105,7 @@ export async function bookingRows(db: pg.Pool | pg.PoolClient, where = "true", v
   return rows.map((b) => ({ b, history: history.filter((h) => h.booking_id === b.id) }));
 }
 
-export async function adminBookings(db: pg.Pool | pg.PoolClient, role: Role, where = "true", values: unknown[] = []) {
+export async function adminBookings(db: pg.Pool | pg.PoolClient, where = "true", values: unknown[] = []) {
   const rows = await bookingRows(db, where, values);
   if (!rows.length) return [];
   const ids = rows.map((r) => r.b.id);
@@ -140,7 +140,7 @@ export async function adminBookings(db: pg.Pool | pg.PoolClient, role: Role, whe
       notes: b.instructions ?? undefined,
       history: events,
       emails: emails.filter((e) => e.booking_id === b.id).map(emailSummary),
-      actions: bookingActionsFor(b as BookingState).filter((a) => canBooking(role, a)),
+      actions: bookingActionsFor(b as BookingState),
     };
   });
 }
@@ -172,14 +172,10 @@ export async function customerBooking(db: pg.Pool | pg.PoolClient, bookingId: st
 
 /* ---------------- Staff actions ---------------- */
 
-export async function bookingAction(staff: Actor & { id: string; role: Role }, bookingId: string, action: BookingAction, p: ActionPayload) {
-  if (!canBooking(staff.role, action)) throw forbidden();
-  try {
-    await tx(async (c) => {
+export async function bookingAction(staff: Actor & { id: string }, bookingId: string, action: BookingAction, p: ActionPayload) {
+  await tx(async (c) => {
       const b = await one<Row>(c, `select * from bookings where id = $1 for update`, [bookingId]);
       if (!b) throw notFound("Booking not found");
-      // Technicians work only on jobs assigned to them.
-      if (staff.role === "technician" && b.technician_id !== staff.id) throw forbidden("Only the technician assigned to this job can update it.");
       if (!bookingActionsFor(b as BookingState).includes(action)) throw conflict("This action is not available for the booking's current status. Refresh to see the latest.", "invalid_transition");
       const order = b.order_id ? await one<Row>(c, `select * from orders where id = $1 for update`, [b.order_id]) : null;
 
@@ -210,9 +206,8 @@ export async function bookingAction(staff: Actor & { id: string; role: Role }, b
           const a = p.appointment ?? { date: b.preferred_date, slot: b.preferred_slot };
           await setAppointment(a.date, a.slot, `Appointment set for ${fmtDay(a.date)}, ${SLOTS[a.slot as SlotId]}`);
           const h = await setStatus("confirmed", "Booking confirmed");
-          if (p.technicianId) await assignTechnicianTo(c, b, p.technicianId, staff);
           if (order) {
-            await c.query(`update orders set installation_status = $2, updated_at = now() where id = $1 and installation_status in ('to_schedule','scheduled')`, [order.id, b.technician_id ? "technician_assigned" : "scheduled"]);
+            await c.query(`update orders set installation_status = 'scheduled', updated_at = now() where id = $1 and installation_status in ('to_schedule','scheduled')`, [order.id]);
             if (["confirmed", "processing", "delivered", "ready_for_dispatch"].includes(order.status)) {
               await c.query(`update orders set status = 'installation_scheduled', updated_at = now() where id = $1`, [order.id]);
               await orderHistory(c, order.id, { field: "order", from: order.status, to: "installation_scheduled", action: `Installation booked (${b.reference})`, customerMessage: "Your installation is booked." }, staff);
@@ -221,19 +216,12 @@ export async function bookingAction(staff: Actor & { id: string; role: Role }, b
           if (h) await email("booking_confirmed", h);
           break;
         }
-        case "assign_technician":
-          if (!p.technicianId) throw bad("Choose a technician.");
-          await assignTechnicianTo(c, b, p.technicianId, staff);
-          if (order) await c.query(`update orders set installation_status = 'technician_assigned', updated_at = now() where id = $1 and installation_status = 'scheduled'`, [order.id]);
-          break;
         case "reschedule": {
           if (!p.appointment) throw bad("Choose the new date and time.");
           const was = b.confirmed_date ? `${fmtDay(b.confirmed_date)}, ${SLOTS[b.confirmed_slot as SlotId]}` : null;
           await setAppointment(p.appointment.date, p.appointment.slot, `Rescheduled to ${fmtDay(p.appointment.date)}, ${SLOTS[p.appointment.slot]}${p.reason ? `: ${p.reason}` : ""}`);
-          if (p.technicianId && p.technicianId !== b.technician_id) await c.query(`update bookings set technician_id = null where id = $1`, [b.id]).then(() => { b.technician_id = null; });
           const h = (await setStatus("rescheduled", "Booking rescheduled")) ??
             (await bookingHistory(c, b.id, { field: "event", action: "Rescheduled again", customerMessage: bookingCustomerText.rescheduled }, staff));
-          if (p.technicianId) await assignTechnicianTo(c, b, p.technicianId, staff);
           await email("booking_rescheduled", h, { reason: p.reason ? `New time${was ? ` (was ${was})` : ""}. ${p.reason}` : was ? `Your appointment was moved from ${was}.` : undefined });
           break;
         }
@@ -269,8 +257,5 @@ export async function bookingAction(staff: Actor & { id: string; role: Role }, b
         }
       }
       await activity(c, staff, `booking.${action}`, { type: "booking", id: b.id, ref: b.reference }, { reason: p.reason, appointment: p.appointment });
-    });
-  } catch (e) {
-    throw technicianClash(e) ?? e;
-  }
+  });
 }

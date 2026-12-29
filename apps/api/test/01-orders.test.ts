@@ -54,7 +54,7 @@ describe("placing an order", () => {
   });
 
   test("appears in the admin console straight away", async () => {
-    const admin = await staffClient("sales");
+    const admin = await staffClient("owner");
     const snap = await admin.get("/v1/admin/snapshot");
     assert.equal(snap.status, 200);
     assert.ok(snap.text.includes(ref));

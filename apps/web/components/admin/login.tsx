@@ -58,7 +58,7 @@ export function AdminLogin() {
         </div>
         <form onSubmit={submit} noValidate className="rounded-2xl border border-line bg-panel p-6 shadow-sm">
           <h1 className="text-xl font-bold text-ink">Sign in</h1>
-          <p className="mt-1 text-sm text-copy">Protrack staff only.</p>
+          <p className="mt-1 text-sm text-copy">Administrator only.</p>
           {error && <p role="alert" className="mt-4 rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
           <label htmlFor="email" className="mt-5 block text-sm font-semibold text-ink">Email</label>
           <input id="email" type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${input} mt-1.5`} />
@@ -80,7 +80,7 @@ export function AdminLogin() {
             <Lock size={16} aria-hidden /> {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="mt-4 text-center text-xs text-muted">Accounts are created by an administrator. After 5 wrong passwords an account is locked for 15 minutes.</p>
+        <p className="mt-4 text-center text-xs text-muted">There is no sign-up. After 5 wrong passwords the account is locked for 15 minutes.</p>
       </div>
     </div>
   );

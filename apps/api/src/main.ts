@@ -22,7 +22,15 @@ if (problems.length) {
 const mail = mailProblems();
 console.log(mail.length ? `[email] Not set up: ${mail.join("; ")} (orders still save; emails wait in the queue)` : `[email] Settings look right (${config.mail.transport})`);
 
-if (process.env.RUN_MIGRATIONS !== "0") await migrate();
+if (process.env.RUN_MIGRATIONS !== "0") {
+  try {
+    await migrate();
+  } catch (e) {
+    // A failed migration is rolled back and not recorded; it runs again on the next start.
+    console.error(`[migrate] Failed: ${(e as Error).message}`);
+    process.exit(1);
+  }
+}
 
 const stops: (() => Promise<void> | void)[] = [];
 

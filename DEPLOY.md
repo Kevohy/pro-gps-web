@@ -67,25 +67,31 @@ The existing website application, with these changes:
 2. **Environment** (runtime): add `API_INTERNAL_URL=http://protrack-api:4000` (the API service name and port in Dokploy's network). Not a secret.
 3. Redeploy. `/shop`, `/checkout`, `/track-order`, `/track-booking` and `/admin` now work. `/ADMIN` redirects to `/admin`.
 
-## 4. Create the staff accounts
+## 4. Create the administrator
 
-There are no default accounts. In Dokploy, open the **API container's terminal** and run, once per person:
+The console has **one administrator** with full access. There are no other staff accounts, no sign-up page and no way to invite anyone. In Dokploy, open the **API container's terminal** and run once:
 
 ```sh
-node scripts/create-admin.ts --email you@protrackgps.co.ke --name "Your Name" --role super_admin
+node scripts/create-admin.ts --email you@protrackgps.co.ke --name "Your Name"
 ```
 
-It asks for the password twice, hidden, so it never appears in the shell history or logs. Roles:
+It asks for the password twice, hidden, so it never appears in the shell history or logs (or add `--generate` to have a strong one made and shown once). Then turn on the authenticator app, which production requires:
 
-| Role | Can do |
-|---|---|
-| `super_admin` | Everything |
-| `sales_admin` | Orders and bookings, emails and email health |
-| `finance` | Record payments (with a payment reference), refunds |
-| `support` | Confirm and reschedule bookings, send updates, resend emails |
-| `technician` | Start and complete **their own** assigned installations |
+```sh
+node scripts/staff-mfa.ts --email you@protrackgps.co.ke --enable
+```
 
-After 5 wrong passwords an account is locked for 15 minutes. Running the command again for the same email changes the password and signs out that person's old sessions.
+It shows a setup key once: add it to Google Authenticator or Microsoft Authenticator. Then sign in at `https://console.protrackgps.co.ke/admin`.
+
+Once the administrator exists, the command refuses any other email: a second administrator cannot be created (the database refuses it too).
+
+**Recovery (from the same terminal):**
+- **Forgotten password:** run `create-admin.ts` again with the **same** email. It sets a new password and signs out every device.
+- **Lost phone:** `node scripts/staff-mfa.ts --email you@protrackgps.co.ke --disable`, then `--enable` again and add the new key to the new phone.
+
+After 5 wrong passwords the account is locked for 15 minutes. Password changes, active sessions, signing out other devices and the sign-in history are under **Settings → My Account and Security** in the console.
+
+Staff accounts from before the single-admin console (other roles) are kept in the database for history but can never sign in.
 
 ## 5. Check it works
 
@@ -137,7 +143,7 @@ Nothing here is switched on by itself. Each item is off or safe until you set it
 |---|---|---|---|
 | api | `ADMIN_ORIGINS` | no | `https://console.protrackgps.co.ke`. Admin requests are accepted only from this address. |
 | web | `ADMIN_HOST` | no | `console.protrackgps.co.ke`. `/admin` then exists only on that address and returns 404 on the public site. Leave empty until the console address works. |
-| api | `MFA_REQUIRED_ROLES` | no | Roles that must use an authenticator app. Production default: `super_admin,finance`. Set it up for those people **before** going live, or they cannot sign in. |
+| api | `MFA_REQUIRED` | no | `1` or `true` (default in production when empty) means the administrator must use an authenticator app; `0` or `false` turns it off. Any other value stops the API from starting. Set it up **before** going live, or sign-in is refused. |
 | api | `REAUTH_MINUTES` | no | How long after signing in money and price actions work without re-entering the password. Default 10. |
 | api | `TURNSTILE_SECRET_KEY` | **yes** | Cloudflare Turnstile secret. Set together with the web site key, never one without the other. |
 | api | `TURNSTILE_HOSTNAMES` | no | `protrackgps.co.ke` |
@@ -148,19 +154,11 @@ Nothing here is switched on by itself. Each item is off or safe until you set it
 | api | `MPESA_CALLBACK_BASE` | no | `https://api.protrackgps.co.ke` |
 | api | `MPESA_CALLBACK_IPS` | no | Optional: Safaricom's published callback IP addresses. |
 
-### Two-step sign-in for staff
-
-```
-node scripts/staff-mfa.ts --email name@protrackgps.co.ke --enable
-```
-
-Run it in the api container's terminal with the person present. It shows a setup key once; they add it to their authenticator app. `--disable` turns it off. Both sign the person out everywhere.
-
 ### Cloudflare (needs your approval before any change)
 
 - [ ] DNS for `protrackgps.co.ke`, `console.` and `api.` **proxied** (orange cloud), SSL mode **Full (strict)**.
 - [ ] **Origin lock**: the server only accepts web traffic from Cloudflare (Cloudflare IP list in the firewall, or a Cloudflare Tunnel). Without this, anyone who finds the server's IP skips the WAF and Zero Trust.
-- [ ] **Zero Trust Access** application on `console.protrackgps.co.ke`: staff emails only, one-time PIN or Google login. The admin's own password and authenticator stay as a second layer.
+- [ ] **Zero Trust Access** application on `console.protrackgps.co.ke`: the administrator's email only, one-time PIN or Google login. The admin's own password and authenticator stay as a second layer.
 - [ ] Do **not** put Access on `api.protrackgps.co.ke/v1/payments/mpesa/callback/*` or `/v1/webhooks/ses` (Safaricom and Amazon must reach them).
 - [ ] WAF managed rules on; rate-limit rules for `/api/orders`, `/api/bookings`, `/api/track/*`, `/api/admin/login` (for example 20 per minute per IP). Mobile networks in Kenya share IPs, so keep limits generous and prefer "challenge" over "block".
 - [ ] Turnstile widget for `protrackgps.co.ke` (managed mode), then set the two Turnstile settings above.
@@ -180,7 +178,7 @@ Push to the deployed branch and redeploy **api first, then web**. Migrations onl
 # PostgreSQL 16+ on this computer, then:
 cp apps/api/.env.example apps/api/.env.local   # set DATABASE_URL to a local *_dev database,
                                                # MAIL_TRANSPORT=dev-outbox, ADMIN_NOTIFY_EMAIL=...
-npm run seed:dev -w @protrack/api              # synthetic staff accounts (see scripts/dev-seed.ts)
+npm run seed:dev -w @protrack/api              # the development administrator (see scripts/dev-seed.ts)
 npm run dev -w @protrack/api                   # API on port 4000; emails go to apps/api/.mail-outbox
 npm run dev                                    # website on port 3000
 npm test -w @protrack/api                      # needs a local *_test database (TEST_DATABASE_URL)

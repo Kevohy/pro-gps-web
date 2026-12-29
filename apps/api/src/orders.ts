@@ -1,14 +1,14 @@
 import type pg from "pg";
 import { one, pool, q, tx } from "./db.ts";
 import {
-  bookingCustomerText, canOrder, orderActionsFor, orderCustomerText, orderLabel, paymentLabel,
-  type OrderAction, type OrderState, type OrderStatus, type PaymentStatus, type Role,
+  bookingCustomerText, orderActionsFor, orderCustomerText, orderLabel, paymentLabel,
+  type OrderAction, type OrderState, type OrderStatus, type PaymentStatus,
 } from "./domain.ts";
 import { enqueue, bookingPayload, queueNewOrderEmails, queueOrderCustomerEmail } from "./email/outbox.ts";
 import { activity, adminNotify, bookingHistory, customerFor, orderHistory, type Actor } from "./records.ts";
 import { applyPayment } from "./payments.ts";
 import { priceCart, returnStock, takeStock } from "./pricing.ts";
-import { bad, conflict, forbidden, HttpError, ksh, nairobiYear, notFound, sha256, stableHash, token } from "./util.ts";
+import { bad, conflict, HttpError, ksh, nairobiYear, notFound, sha256, stableHash, token } from "./util.ts";
 import type { ActionPayload, OrderInput } from "./validate.ts";
 
 /* ====================================================================== */
@@ -145,7 +145,7 @@ function stateOf(o: Row): OrderState {
 }
 
 /** Full staff view of an order (includes internal notes and email history). */
-export function adminOrder(r: { o: Row; items: Row[]; history: Row[] }, extra: { notes: Row[]; payments: Row[]; emails: Row[] }, role: Role) {
+export function adminOrder(r: { o: Row; items: Row[]; history: Row[] }, extra: { notes: Row[]; payments: Row[]; emails: Row[] }) {
   const o = r.o;
   const events = [
     ...r.history.map((h) => ({
@@ -178,11 +178,10 @@ export function adminOrder(r: { o: Row; items: Row[]; history: Row[] }, extra: {
       technicianId: o.technician_id ?? undefined,
       location: `${o.location}, ${o.town}, ${o.county}`,
     },
-    assignedTo: o.assigned_staff_id ?? undefined,
     notes: o.customer_notes ?? undefined,
     history: events,
     emails: extra.emails.map(emailSummary),
-    actions: orderActionsFor(stateOf(o)).filter((a) => canOrder(role, a)),
+    actions: orderActionsFor(stateOf(o)),
   };
 }
 
@@ -194,7 +193,7 @@ export const emailSummary = (e: Row) => ({
   resendOf: e.resend_of ?? undefined,
 });
 
-export async function adminOrders(db: pg.Pool | pg.PoolClient, role: Role, where = "true", values: unknown[] = []) {
+export async function adminOrders(db: pg.Pool | pg.PoolClient, where = "true", values: unknown[] = []) {
   const rows = await orderRows(db, where, values);
   if (!rows.length) return [];
   const ids = rows.map((r) => r.o.id);
@@ -206,7 +205,7 @@ export async function adminOrders(db: pg.Pool | pg.PoolClient, role: Role, where
       notes: notes.filter((n) => n.entity_id === r.o.id),
       payments: payments.filter((p) => p.order_id === r.o.id),
       emails: emails.filter((e) => e.order_id === r.o.id),
-    }, role),
+    }),
   );
 }
 
@@ -264,28 +263,11 @@ async function setField(c: pg.PoolClient, o: Row, column: "delivery_status" | "i
   return id;
 }
 
-/** Turns a unique-index clash on technician appointments into a clear message. */
-export function technicianClash(e: unknown) {
-  return isUnique(e, "bookings_technician_slot") ? conflict("That technician already has an appointment in this slot. Choose another technician or time.", "technician_busy") : null;
-}
-
-async function requireTechnician(c: pg.PoolClient, id: string) {
-  const t = await one<Row>(c, `select id, name from staff_users where id = $1 and active and role = 'technician'`, [id]);
-  if (!t) throw bad("Choose an active technician.");
-  return t;
-}
-
-export async function orderAction(staff: Actor & { id: string; role: Role }, orderId: string, action: OrderAction, p: ActionPayload) {
-  if (!canOrder(staff.role, action)) throw forbidden();
+export async function orderAction(staff: Actor & { id: string }, orderId: string, action: OrderAction, p: ActionPayload) {
   try {
     await tx(async (c) => {
       const o = await one<Row>(c, `select * from orders where id = $1 for update`, [orderId]);
       if (!o) throw notFound("Order not found");
-      // Technicians work only on orders whose installation is assigned to them.
-      if (staff.role === "technician") {
-        const mine = await one(c, `select 1 from bookings where order_id = $1 and technician_id = $2 and status not in ('cancelled','no_show')`, [o.id, staff.id]);
-        if (!mine) throw forbidden("Only the technician assigned to this installation can update it.");
-      }
       if (!orderActionsFor(stateOf(o)).includes(action)) throw conflict("This action is not available for the order's current status. Refresh to see the latest.", "invalid_transition");
       const ref = o.reference;
       let emailKey: number | null = null;
@@ -320,9 +302,8 @@ export async function orderAction(staff: Actor & { id: string; role: Role }, ord
         }
         case "schedule_installation": {
           if (!p.appointment) throw bad("Choose the installation date and time.");
-          const tech = p.technicianId ? await requireTechnician(c, p.technicianId) : null;
           const year = Number(p.appointment.date.slice(0, 4));
-          const status = tech ? "technician_assigned" : "confirmed";
+          const status = "confirmed";
           const v = p.vehicle;
           const first = (await one<Row>(c, `select product_slug, name from order_items where order_id = $1 order by line_total desc limit 1`, [o.id]))!;
           const bref = (await one<{ r: string }>(c, `select next_reference('BKG', $1) as r`, [year]))!.r;
@@ -330,28 +311,19 @@ export async function orderAction(staff: Actor & { id: string; role: Role }, ord
             c,
             `insert into bookings (reference, customer_id, customer_name, customer_email, customer_phone, order_id, service, service_label,
                vehicle_type, vehicle_make, vehicle_model, vehicle_year, vehicle_reg, county, town, location, place,
-               preferred_date, preferred_slot, confirmed_date, confirmed_slot, technician_id, status)
-             values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'other',$17,$18,$17,$18,$19,$20) returning id`,
+               preferred_date, preferred_slot, confirmed_date, confirmed_slot, status)
+             values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'other',$17,$18,$17,$18,$19) returning id`,
             [bref, o.customer_id, o.customer_name, o.customer_email, o.customer_phone, o.id, first.product_slug, `Installation of ${first.name}`,
               v?.type ?? "To be confirmed", v?.make ?? "To be confirmed", v?.model ?? "To be confirmed", v?.year ?? null, v?.reg ?? null,
-              o.county, o.town, o.location, p.appointment.date, p.appointment.slot, tech?.id ?? null, status],
+              o.county, o.town, o.location, p.appointment.date, p.appointment.slot, status],
           ))!;
           const apptText = `${p.appointment.date}, ${SLOT_LABEL[p.appointment.slot]}`;
           await bookingHistory(c, b.id, { field: "booking", to: status, action: `Booking created from order ${ref} and confirmed`, customerMessage: bookingCustomerText[status] }, staff);
-          if (tech) await bookingHistory(c, b.id, { field: "technician", to: tech.name, action: `Technician assigned: ${tech.name}` }, staff);
-          await setField(c, o, "installation_status", "installation", tech ? "technician_assigned" : "scheduled", `Installation booked for ${apptText} (${bref})`, staff);
+          await setField(c, o, "installation_status", "installation", "scheduled", `Installation booked for ${apptText} (${bref})`, staff);
           const h = await setOrderStatus(c, o, "installation_scheduled", "Installation scheduled", staff);
           const pl = await bookingPayload(c, b.id);
           await enqueue(c, { dedupeKey: `booking:${b.id}:booking_confirmed:${h ?? "created"}`, category: "booking_confirmed", audience: "customer", recipient: pl.customerEmail, orderId: o.id, bookingId: b.id, payload: pl, createdBy: staff.name });
           await activity(c, staff, "booking.created_from_order", { type: "booking", id: b.id, ref: bref }, { order: ref });
-          break;
-        }
-        case "assign_technician": {
-          if (!p.technicianId) throw bad("Choose a technician.");
-          const b = await one<Row>(c, `select * from bookings where order_id = $1 and status in ('confirmed','technician_assigned','rescheduled') order by created_at desc limit 1 for update`, [o.id]);
-          if (!b) throw conflict("This order has no active installation booking. Schedule the installation first.");
-          await assignTechnicianTo(c, b, p.technicianId, staff);
-          await setField(c, o, "installation_status", "installation", "technician_assigned", "Technician assigned", staff);
           break;
         }
         case "complete_installation": {
@@ -409,13 +381,6 @@ export async function orderAction(staff: Actor & { id: string; role: Role }, ord
           await queueOrderCustomerEmail(c, o.id, "refund_processed", h, { amount: p.amount }, staff.name);
           break;
         }
-        case "assign_staff": {
-          const target = p.staffId ? await one<Row>(c, `select id, name from staff_users where id = $1 and active`, [p.staffId]) : null;
-          if (p.staffId && !target) throw bad("Choose an active staff member.");
-          await c.query(`update orders set assigned_staff_id = $2, updated_at = now() where id = $1`, [o.id, target?.id ?? null]);
-          await orderHistory(c, o.id, { field: "event", action: target ? `Assigned to ${target.name}` : "Unassigned" }, staff);
-          break;
-        }
         case "send_update": {
           if (!p.customerMessage || p.customerMessage.length < 5) throw bad("Write the message for the customer.");
           const h = await orderHistory(c, o.id, { field: "event", action: "Update sent to customer", customerMessage: p.customerMessage }, staff);
@@ -436,25 +401,11 @@ export async function orderAction(staff: Actor & { id: string; role: Role }, ord
       await activity(c, staff, `order.${action}`, { type: "order", id: o.id, ref }, { reason: p.reason, amount: p.amount, reference: p.reference });
     });
   } catch (e) {
-    throw technicianClash(e) ?? (isUnique(e, "payments_evidence_key") ? conflict("This payment reference has already been recorded.", "duplicate_payment") : e);
+    throw (isUnique(e, "payments_evidence_key") ? conflict("This payment reference has already been recorded.", "duplicate_payment") : e);
   }
 }
 
 /* ---------------- Shared with bookings ---------------- */
-
-export async function assignTechnicianTo(c: pg.PoolClient, b: Row, technicianId: string, staff: Actor) {
-  const tech = await requireTechnician(c, technicianId);
-  if (!b.confirmed_date) throw conflict("Confirm the appointment date before assigning a technician.");
-  if (b.technician_id === tech.id) return null;
-  await c.query(`update bookings set technician_id = $2, status = 'technician_assigned', updated_at = now() where id = $1`, [b.id, tech.id]);
-  await bookingHistory(c, b.id, { field: "technician", from: null, to: tech.name, action: `Technician assigned: ${tech.name}` }, staff);
-  const h = await bookingHistory(c, b.id, { field: "booking", from: b.status, to: "technician_assigned", action: "Technician assigned", customerMessage: bookingCustomerText.technician_assigned }, staff);
-  b.technician_id = tech.id;
-  b.status = "technician_assigned";
-  const pl = await bookingPayload(c, b.id);
-  await enqueue(c, { dedupeKey: `booking:${b.id}:technician_assigned:${h}`, category: "technician_assigned", audience: "customer", recipient: pl.customerEmail, orderId: b.order_id, bookingId: b.id, payload: pl, createdBy: staff.name });
-  return h;
-}
 
 /** Completes the installation on the booking and its order together, with one customer email. */
 export async function completeInstallation(c: pg.PoolClient, x: { order: Row | null; booking: Row | null }, staff: Actor) {

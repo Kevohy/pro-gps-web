@@ -121,7 +121,7 @@ export function CustomerProfile({ id }: { id: string }) {
   const emails = [...orders.flatMap((o) => o.emails), ...bookings.flatMap((b) => b.emails)]
     .filter((e, i, all) => e.audience === "customer" && all.findIndex((x) => x.id === e.id) === i)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const canNote = state.me.permissions.capabilities.includes("customer_note");
+  const canNote = true;
   const saveNote = async () => {
     if (!note.trim()) return;
     setNoteError(null);
@@ -196,13 +196,13 @@ export function CustomerProfile({ id }: { id: string }) {
             {tab === "Notes" && (
               <div className="space-y-4 p-4">
                 {canNote && <form onSubmit={(e) => { e.preventDefault(); void saveNote(); }}>
-                  <label htmlFor="cu-note" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-copy"><Lock size={13} aria-hidden /> New internal note (staff only)</label>
+                  <label htmlFor="cu-note" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-copy"><Lock size={13} aria-hidden /> New internal note (admin only)</label>
                   <textarea id="cu-note" value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20 w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" />
                   <button type="submit" disabled={!note.trim()} className="mt-2 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-navy disabled:opacity-50">Add note</button>
                   {noteError && <p role="alert" className="mt-2 text-sm text-danger">{noteError}</p>}
                 </form>}
                 <ul className="space-y-2">
-                  {c.notes.length === 0 && <li className="text-sm text-copy">No notes yet. Notes are staff only and never shown to the customer.</li>}
+                  {c.notes.length === 0 && <li className="text-sm text-copy">No notes yet. Notes are for the administrator only and never shown to the customer.</li>}
                   {c.notes.map((n) => (
                     <li key={n.id} className="rounded-lg bg-warn-bg/60 px-3 py-2 text-sm"><p className="text-ink">{n.text}</p><p className="mt-0.5 text-xs text-copy">{n.by} · {fmtDateTime(n.at)}</p></li>
                   ))}

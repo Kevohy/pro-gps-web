@@ -6,8 +6,7 @@ import { Boxes, CalendarCheck, ChartColumn, LayoutDashboard, MessagesSquare, Set
  */
 
 export type NavLink = { label: string; href?: string };
-/** `cap`: shown only to roles the server gives that permission (the server enforces it too). */
-export type NavGroup = { label: string; icon: LucideIcon; href?: string; items?: NavLink[]; cap?: string };
+export type NavGroup = { label: string; icon: LucideIcon; href?: string; items?: NavLink[] };
 
 export const adminNav: NavGroup[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
@@ -55,7 +54,6 @@ export const adminNav: NavGroup[] = [
   {
     label: "Communication",
     icon: MessagesSquare,
-    cap: "view_emails",
     items: [
       { label: "Email Dashboard", href: "/admin/communication" },
       { label: "Email History", href: "/admin/communication?tab=history" },
@@ -75,7 +73,7 @@ export const adminNav: NavGroup[] = [
       { label: "Payment Settings" },
       { label: "Notification Settings", href: "/admin/notifications?tab=preferences" },
       { label: "Delivery Settings" },
-      { label: "Users and Permissions" },
+      { label: "My Account and Security", href: "/admin/account" },
       { label: "Activity Logs", href: "/admin/activity" },
     ],
   },

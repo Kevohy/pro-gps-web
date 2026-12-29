@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Bell, CalendarCheck, Check, CircleAlert, CircleCheck, CircleX, MessageCircle, PackageMinus, Undo2, Wrench, type LucideIcon, ChevronDown, ChevronRight, ExternalLink, LogOut, MailWarning, Menu, PanelLeftClose, PanelLeftOpen, Radio, Search, ShoppingCart, UserRound, Users, X } from "lucide-react";
+import { Bell, CalendarCheck, Check, CircleAlert, CircleCheck, CircleX, MessageCircle, PackageMinus, Undo2, Wrench, type LucideIcon, ChevronDown, ChevronRight, ExternalLink, LogOut, MailWarning, Menu, PanelLeftClose, PanelLeftOpen, Radio, Search, ShieldCheck, ShoppingCart, UserRound, Users, X } from "lucide-react";
 import { adminNav, type NavGroup } from "@/components/admin/nav";
 import { ReauthDialog } from "@/components/admin/reauth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { adminService, usePrefs, useAdminState } from "@/lib/admin/store";
-import { roles } from "@/lib/orders/status";
+
 import { relative } from "@/lib/orders/format";
 import type { AdminNotification, AdminSnapshot } from "@/lib/orders/types";
 import { trapTab } from "@/lib/shop/focus-trap";
@@ -120,13 +120,12 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
 
 function SidebarContent({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const isActive = useActive();
-  const caps = useAdminState().data?.me.permissions.capabilities ?? [];
   return (
     <>
       <Brand collapsed={collapsed} />
       <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Sections">
         <ul className="space-y-0.5">
-          {adminNav.filter((g) => !g.cap || caps.includes(g.cap as (typeof caps)[number])).map((g) => (
+          {adminNav.map((g) => (
             <NavItem key={g.label} group={g} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
           ))}
         </ul>
@@ -514,7 +513,7 @@ function ProfileMenu({ state }: { state: AdminSnapshot | null }) {
         <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-xs font-bold text-white">{me.initials}</span>
         <span className="hidden text-left leading-tight xl:block">
           <span className="block text-sm font-semibold text-ink">{me.name}</span>
-          <span className="block text-[11px] text-copy">{roles[me.role]}</span>
+          <span className="block text-[11px] text-copy">Administrator</span>
         </span>
         <ChevronDown size={15} className="hidden text-muted sm:block" aria-hidden />
       </button>
@@ -524,10 +523,13 @@ function ProfileMenu({ state }: { state: AdminSnapshot | null }) {
             <p className="font-semibold text-ink">{me.name}</p>
             <p className="truncate text-xs text-copy">{me.email}</p>
             <p className="mt-1 inline-flex items-center gap-1 text-xs text-copy">
-              <UserRound size={13} aria-hidden /> {roles[me.role]}
+              <UserRound size={13} aria-hidden /> Administrator
             </p>
           </div>
           <div className="p-2">
+            <Link href="/admin/account" onClick={() => setOpen(false)} className="flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-ink hover:bg-surface">
+              <ShieldCheck size={15} className="text-muted" aria-hidden /> My account and security
+            </Link>
             {/* Full address: in production the console is on its own host, where /shop does not exist. */}
             <a href={process.env.NODE_ENV === "production" ? `${siteUrl}/shop` : "/shop"} target="_blank" rel="noopener" className="flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-ink hover:bg-surface">
               <ExternalLink size={15} className="text-muted" aria-hidden /> Open the public shop

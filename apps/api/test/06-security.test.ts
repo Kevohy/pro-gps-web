@@ -8,13 +8,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import pg from "pg";
-import { enableMfa } from "../src/auth.ts";
+import { enableMfa, saveAdmin } from "../src/auth.ts";
 import { config } from "../src/config.ts";
 import { closeEvents } from "../src/events.ts";
 import { codeAt, currentStep } from "../src/mfa.ts";
 import { mpesaApi, requestMpesaPayment } from "../src/payments.ts";
 import { runOnce } from "../src/email/worker.ts";
-import { Client, orderBody, orderId, pool, resetDb, setMailFailure, staffClient, staffId, bookingBody, STAFF, STAFF_PASSWORD, newKey } from "./helpers.ts";
+import { Client, LEGACY_STAFF, orderBody, orderId, pool, resetDb, setMailFailure, staffClient, staffId, STAFF, STAFF_PASSWORD, newKey } from "./helpers.ts";
 
 const STD = "standard-gps-tracker"; // 8,999 in the catalogue
 const TOKEN = "t".repeat(40); // synthetic callback secret for tests
@@ -101,14 +101,10 @@ describe("prices and totals come from the database", () => {
     assert.equal(bad.status, 400);
   });
 
-  test("12. staff without the price permission cannot change prices; changes are audited", async () => {
-    for (const who of ["sales", "finance", "support", "tech1"] as const) {
-      const r = await (await staffClient(who)).post(`/v1/admin/products/${STD}/price`, { price: 1, reason: "test attempt" });
-      assert.equal(r.status, 403, who);
-    }
+  test("12. only the signed-in administrator can change prices; changes are audited", async () => {
+    const denied = await new Client().post(`/v1/admin/products/${STD}/price`, { price: 1, reason: "test attempt" });
+    assert.equal(denied.status, 401);
     assert.equal((await pool.query("select price from products where slug = $1", [STD])).rows[0].price, 8999);
-    const denied = await count("select count(*) n from activity_log where action = 'security.access_denied'");
-    assert.ok(denied >= 4, "denied attempts are logged");
 
     const owner = await staffClient("owner");
     const r = await owner.post(`/v1/admin/products/${STD}/price`, { price: 9100, reason: "Supplier price rise (test)" });
@@ -179,7 +175,7 @@ describe("promo codes", () => {
   test("cancelling an order gives the code use back", async () => {
     await coupon("BACK1", { max_uses: 1 });
     const r = await place({ couponCode: "BACK1" });
-    const sales = await staffClient("sales");
+    const sales = await staffClient("owner");
     const c = await sales.post(`/v1/admin/orders/${await orderId(r.json.reference)}/actions`, { action: "cancel", payload: { reason: "Customer changed mind (test)" } });
     assert.equal(c.status, 200, c.text);
     assert.equal((await pool.query("select uses from coupons where code = 'BACK1'")).rows[0].uses, 0);
@@ -319,8 +315,8 @@ describe("payments", () => {
   test("staff payments need a recent password and cannot overpay or reuse a reference", async () => {
     const r = await place();
     const oid = await orderId(r.json.reference);
-    const fin = await staffClient("finance");
-    await pool.query("update staff_sessions set authenticated_at = now() - interval '1 hour' where staff_id = $1", [await staffId("finance")]);
+    const fin = await staffClient("owner");
+    await pool.query("update staff_sessions set authenticated_at = now() - interval '1 hour' where staff_id = $1", [await staffId("owner")]);
     const pay = (amount: number, reference: string) => fin.post(`/v1/admin/orders/${oid}/actions`, { action: "record_payment", payload: { amount, reference } });
     const needs = await pay(1000, "QBB0000001");
     assert.equal(needs.status, 403);
@@ -367,20 +363,11 @@ describe("customer data and admin access", () => {
     }
   });
 
-  test("technicians see only their own jobs; only the super admin sees the audit log", async () => {
-    const b = await new Client().post("/v1/bookings", bookingBody({ customer: { name: "Tech Scope", phone: "0712000011", email: "tech-scope@example.com" } }));
-    const bid = (await pool.query("select id from bookings where reference = $1", [b.json.reference])).rows[0].id;
-    await pool.query("update bookings set technician_id = $1 where id = $2", [await staffId("tech1"), bid]);
-    const t1 = (await (await staffClient("tech1")).get("/v1/admin/snapshot")).json;
-    const t2 = (await (await staffClient("tech2")).get("/v1/admin/snapshot")).json;
-    assert.deepEqual(t1.bookings.map((x: any) => x.number), [b.json.reference]);
-    assert.equal(t2.bookings.length, 0);
-    assert.equal(t1.orders.length, 0);
-    assert.ok(t1.customers.every((c: any) => c.email === "tech-scope@example.com"));
-    assert.equal(t1.activity.length, 0);
-    assert.equal((await (await staffClient("sales")).get("/v1/admin/snapshot")).json.activity.length, 0);
-    assert.ok((await (await staffClient("owner")).get("/v1/admin/snapshot")).json.activity.length > 0);
-    assert.equal((await (await staffClient("finance")).get("/v1/admin/emails")).status, 403);
+  test("the administrator sees everything, including the activity log", async () => {
+    const snap = (await (await staffClient("owner")).get("/v1/admin/snapshot")).json;
+    assert.ok(snap.activity.length > 0);
+    assert.equal(snap.me.permissions, undefined, "no role or permission data is sent");
+    assert.ok(snap.staff.every((x: any) => Object.keys(x).sort().join() === "id,name"), "only names, for older records");
   });
 
   test("21 and 22. every order and booking appears in the admin console", async () => {
@@ -394,12 +381,12 @@ describe("customer data and admin access", () => {
 
 describe("sessions and sign-in", () => {
   test("18. expired and revoked staff sessions are refused", async () => {
-    const c = await staffClient("support");
+    const c = await staffClient("owner");
     assert.equal((await c.get("/v1/admin/me")).status, 200);
-    await pool.query("update staff_sessions set expires_at = now() - interval '1 second' where staff_id = $1", [await staffId("support")]);
+    await pool.query("update staff_sessions set expires_at = now() - interval '1 second' where staff_id = $1", [await staffId("owner")]);
     assert.equal((await c.get("/v1/admin/me")).status, 401);
-    const d = await staffClient("support");
-    await pool.query("update staff_sessions set last_seen_at = now() - interval '3 hours' where staff_id = $1 and revoked_at is null", [await staffId("support")]);
+    const d = await staffClient("owner");
+    await pool.query("update staff_sessions set last_seen_at = now() - interval '3 hours' where staff_id = $1 and revoked_at is null", [await staffId("owner")]);
     assert.equal((await d.get("/v1/admin/me")).status, 401, "idle too long");
   });
 
@@ -418,16 +405,78 @@ describe("sessions and sign-in", () => {
     await pool.query("update staff_users set failed_logins = 0, locked_until = null, totp_secret_enc = null, totp_last_step = null where email = $1", [STAFF.owner.email]);
   });
 
-  test("roles that require two-step sign-in cannot sign in without it", async () => {
-    const saved = config.mfaRequiredRoles;
-    config.mfaRequiredRoles = ["finance"];
+  test("when two-step sign-in is required, the administrator cannot sign in without setting it up", async () => {
+    const saved = config.mfaRequired;
+    config.mfaRequired = true;
     try {
-      const r = await new Client().post("/v1/admin/login", { email: STAFF.finance.email, password: STAFF_PASSWORD });
+      const r = await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: STAFF_PASSWORD });
       assert.equal(r.status, 403);
       assert.equal(r.json.error, "mfa_setup_required");
     } finally {
-      config.mfaRequiredRoles = saved;
+      config.mfaRequired = saved;
     }
+  });
+});
+
+describe("one administrator", () => {
+  test("a second administrator cannot be created", async () => {
+    await assert.rejects(saveAdmin({ email: "second-admin@test.protrack.test", name: "Second", password: STAFF_PASSWORD }), /Only one is allowed/);
+    // The database refuses it too, even if someone bypasses the script.
+    await assert.rejects(pool.query("insert into staff_users (email, name, role, password_hash) values ('x@test.protrack.test', 'X', 'super_admin', 'x')"), /staff_users_one_admin/);
+    // An older staff email cannot be turned into the administrator.
+    await assert.rejects(saveAdmin({ email: LEGACY_STAFF.sales.email, name: "Sales", password: STAFF_PASSWORD }));
+    assert.equal(await count("select count(*) n from staff_users where role = 'super_admin'"), 1);
+  });
+
+  test("password recovery from the terminal resets the password and signs out every device", async () => {
+    const c = await staffClient("owner");
+    const r = await saveAdmin({ email: STAFF.owner.email, name: STAFF.owner.name, password: "recovered-password-2026" });
+    assert.equal(r.created, false);
+    assert.equal((await c.get("/v1/admin/me")).status, 401, "old session signed out");
+    assert.equal((await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: STAFF_PASSWORD })).status, 401);
+    assert.equal((await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: "recovered-password-2026" })).status, 200);
+    await saveAdmin({ email: STAFF.owner.email, name: STAFF.owner.name, password: STAFF_PASSWORD });
+  });
+
+  test("my account: change password, sessions, sign out everywhere, login history", async () => {
+    await pool.query("delete from rate_limits");
+    assert.equal((await new Client().get("/v1/admin/account")).status, 401);
+    const other = await staffClient("owner");
+    const me = await staffClient("owner");
+    await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: "wrong-password-1" });
+
+    let acc = (await me.get("/v1/admin/account")).json;
+    assert.equal(acc.email, STAFF.owner.email);
+    assert.ok(acc.sessions.length >= 2);
+    assert.equal(acc.sessions.filter((x: any) => x.current).length, 1);
+    assert.ok(acc.sessions.every((x: any) => /^[0-9a-f]{16}$/.test(x.id)), "no tokens or hashes are sent");
+    assert.ok(acc.history.some((h: any) => h.event === "staff.login_failed" && h.reason === "password"));
+    assert.ok(acc.history.some((h: any) => h.event === "staff.login"));
+    // Newest first, by number, not as text ("9" must not come before "10").
+    const ids = acc.history.map((h: any) => Number(h.id));
+    assert.deepEqual(ids, [...ids].sort((a, b) => b - a));
+
+    // Change password: needs the current one, a strong new one, and signs out other devices.
+    assert.equal((await me.post("/v1/admin/account/password", { current: "wrong-password-1", password: "brand-new-password-26" })).status, 401);
+    assert.equal((await me.post("/v1/admin/account/password", { current: STAFF_PASSWORD, password: "short" })).status, 400);
+    assert.equal((await me.post("/v1/admin/account/password", { current: STAFF_PASSWORD, password: "brand-new-password-26" })).status, 200);
+    assert.equal((await other.get("/v1/admin/me")).status, 401, "other device signed out");
+    assert.equal((await me.get("/v1/admin/me")).status, 200, "this device stays signed in");
+    assert.equal((await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: "brand-new-password-26" })).status, 200);
+
+    // Sign out one device, then every device.
+    const third = new Client();
+    await third.post("/v1/admin/login", { email: STAFF.owner.email, password: "brand-new-password-26" });
+    acc = (await me.get("/v1/admin/account")).json;
+    const target = acc.sessions.find((x: any) => !x.current);
+    assert.equal((await me.post(`/v1/admin/account/sessions/${target.id}/revoke`, {})).status, 200);
+    assert.equal((await me.post("/v1/admin/account/sessions/zzzz/revoke", {})).status, 400);
+    assert.equal((await me.post("/v1/admin/account/sessions/revoke-all", {})).status, 200);
+    assert.equal((await me.get("/v1/admin/me")).status, 401);
+    assert.equal((await third.get("/v1/admin/me")).status, 401);
+    const events = (await pool.query("select action from activity_log where action in ('staff.password_changed','staff.session_revoked','staff.signed_out_everywhere')")).rows.map((x) => x.action);
+    assert.deepEqual([...new Set(events)].sort(), ["staff.password_changed", "staff.session_revoked", "staff.signed_out_everywhere"]);
+    await saveAdmin({ email: STAFF.owner.email, name: STAFF.owner.name, password: STAFF_PASSWORD });
   });
 });
 

@@ -102,8 +102,6 @@ export const actionPayload = z.strictObject({
   reason: optionalText(300, "Reason"),
   customerMessage: optionalText(500, "Message"),
   appointment: appointment.optional(),
-  technicianId: z.uuid().optional(),
-  staffId: z.uuid().nullable().optional(),
   amount: z.number().int().positive().max(10_000_000).optional(),
   reference: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{4,40}$/, "Enter the payment reference, for example the M-PESA code").optional(),
   vehicle: vehicle.optional(),

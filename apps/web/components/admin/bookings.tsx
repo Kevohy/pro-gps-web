@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, List, Loader2, Lock, MapPin, Phone, Search, X, CalendarX2 } from "lucide-react";
-import { adminService, staffName, technicians, useAdmin } from "@/lib/admin/store";
+import { adminService, staffName, useAdmin } from "@/lib/admin/store";
 import { bookingActionLabels, bookingStatus, slots } from "@/lib/orders/status";
 import { addDays, fmtDay, fmtDayShort, fmtDateTime, nairobiDay } from "@/lib/orders/format";
 import type { AdminSnapshot, Booking, BookingAction, BookingStatus, SlotId } from "@/lib/orders/types";
 import { AdminPage, card } from "@/components/admin/shell";
 import { Select } from "@/components/admin/orders-list";
-import { TechPicker, Timeline, technicianBusy } from "@/components/admin/order-detail";
+import { Timeline } from "@/components/admin/order-detail";
 import { EmailHistory } from "@/components/admin/email-history";
 import { Dialog, Empty, Skeleton, StatusBadge, toneDot } from "@/components/orders/ui";
 import { trapTab } from "@/lib/shop/focus-trap";
@@ -32,7 +32,6 @@ export function Bookings() {
   const path = usePathname();
   const view = params.get("view") === "calendar" ? "calendar" : "list";
   const status = params.get("status") ?? "";
-  const tech = params.get("tech") ?? "";
   const open = params.get("open");
   const q = params.get("q") ?? "";
 
@@ -54,12 +53,11 @@ export function Bookings() {
           const g = groups[status];
           if (g ? !g.match(b) : b.status !== status) return false;
         }
-        if (tech === "none" ? !!b.technicianId : tech && b.technicianId !== tech) return false;
         if (t && ![b.number, b.customer.name, b.customer.phone, b.vehicle.reg ?? "", b.address.town, b.product].join(" ").toLowerCase().includes(t)) return false;
         return true;
       })
       .sort((a, b) => (when(a).date + slotOrder.indexOf(when(a).slot)).localeCompare(when(b).date + slotOrder.indexOf(when(b).slot)));
-  }, [state, status, tech, q]);
+  }, [state, status, q]);
 
   const title = groups[status]?.label ?? (status ? `${bookingStatus[status as BookingStatus]?.label ?? ""} bookings` : view === "calendar" ? "Installation calendar" : "All bookings");
   const selected = state && open ? state.bookings.find((b) => b.id === open) : undefined;
@@ -99,13 +97,6 @@ export function Bookings() {
             ))}
           </optgroup>
         </Select>
-        <Select id="bk-tech" label="Technician" value={tech} onChange={(v) => update({ tech: v || null })}>
-          <option value="">All technicians</option>
-          <option value="none">Not assigned</option>
-          {technicians().map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
-          ))}
-        </Select>
       </div>
 
       <div className="mt-4">
@@ -127,7 +118,7 @@ function BookingList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: s
   if (!bookings.length)
     return (
       <div className={card}>
-        <Empty icon={<CalendarX2 size={22} aria-hidden />} title="No bookings match" text="Try another status or technician." />
+        <Empty icon={<CalendarX2 size={22} aria-hidden />} title="No bookings match" text="Try another status or search." />
       </div>
     );
   return (
@@ -136,7 +127,7 @@ function BookingList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: s
         <table className="w-full text-sm">
           <thead className="border-b border-line bg-surface text-left text-xs font-semibold text-muted">
             <tr>
-              {["Booking", "Appointment", "Customer", "Vehicle", "Location", "Technician", "Status"].map((h) => (
+              {["Booking", "Appointment", "Customer", "Vehicle", "Location", "Status"].map((h) => (
                 <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 first:pl-4">{h}</th>
               ))}
             </tr>
@@ -154,7 +145,6 @@ function BookingList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: s
                 <td className="px-3 py-2.5 text-ink">{b.customer.name}<span className="block text-xs text-copy">{b.customer.phone}</span></td>
                 <td className="px-3 py-2.5 text-ink">{b.vehicle.make} {b.vehicle.model}<span className="block font-mono text-xs text-copy">{b.vehicle.reg ?? "—"}</span></td>
                 <td className="px-3 py-2.5 text-ink">{b.address.town}<span className="block text-xs text-copy">{b.address.county}</span></td>
-                <td className="px-3 py-2.5 text-ink">{staffName(b.technicianId) || <span className="text-muted">Not assigned</span>}</td>
                 <td className="px-3 py-2.5"><StatusBadge tone={bookingStatus[b.status].tone} label={bookingStatus[b.status].label} /></td>
               </tr>
             ))}
@@ -173,7 +163,7 @@ function BookingList({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: s
                 <StatusBadge tone={bookingStatus[b.status].tone} label={bookingStatus[b.status].label} />
               </span>
               <span className="mt-1.5 block text-sm text-ink">{fmtDayShort(when(b).date)} · {slots[when(b).slot].time}</span>
-              <span className="block text-xs text-copy">{staffName(b.technicianId) || "No technician yet"} · <span className="font-mono">{b.number}</span></span>
+              <span className="block text-xs text-copy">{b.address.town} · <span className="font-mono">{b.number}</span></span>
             </button>
           </li>
         ))}
@@ -217,7 +207,7 @@ function Calendar({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: stri
   const Chip = ({ b, compact }: { b: Booking; compact?: boolean }) => (
     <button type="button" onClick={() => onOpen(b.id)} className={`block w-full rounded-md border-l-[3px] bg-surface px-2 py-1 text-left text-xs hover:bg-brand-50 ${!b.confirmed ? "border-dashed" : ""}`} style={{ borderLeftColor: `var(--color-${bookingStatus[b.status].tone === "brand" ? "brand" : bookingStatus[b.status].tone === "neutral" ? "muted" : bookingStatus[b.status].tone})` }}>
       <span className="block truncate font-semibold text-ink">{compact ? b.customer.name.split(" ")[0] : b.customer.name}</span>
-      {!compact && <span className="block truncate text-copy">{staffName(b.technicianId) || "No technician"} · {b.address.town}</span>}
+      {!compact && <span className="block truncate text-copy">{b.address.town}</span>}
       <span className="sr-only">{bookingStatus[b.status].label}</span>
     </button>
   );
@@ -291,28 +281,24 @@ function Calendar({ bookings, onOpen }: { bookings: Booking[]; onOpen: (id: stri
 
       {mode === "day" && (
         <div className="overflow-x-auto">
-          <div className="grid min-w-[640px] text-sm" style={{ gridTemplateColumns: `120px repeat(${technicians().length + 1}, minmax(0, 1fr))` }}>
+          <div className="grid min-w-[480px] text-sm" style={{ gridTemplateColumns: "120px minmax(0, 1fr)" }}>
             <div className="border-b border-line bg-surface" />
-            {[...technicians().map((t) => t.name), "Not assigned"].map((n) => (
-              <div key={n} className="border-b border-l border-line bg-surface px-3 py-2 text-xs font-semibold text-muted">{n}</div>
-            ))}
-            {slotOrder.map((s) => (
-              <div key={s} className="contents">
-                <div className="border-b border-line px-3 py-3 text-xs text-muted">
-                  <span className="block font-semibold text-ink">{slots[s].label}</span>
-                  {slots[s].time}
+            <div className="border-b border-l border-line bg-surface px-3 py-2 text-xs font-semibold text-muted">Appointments</div>
+            {slotOrder.map((s) => {
+              const items = (byDay.get(anchor) ?? []).filter((b) => when(b).slot === s);
+              return (
+                <div key={s} className="contents">
+                  <div className="border-b border-line px-3 py-3 text-xs text-muted">
+                    <span className="block font-semibold text-ink">{slots[s].label}</span>
+                    {slots[s].time}
+                  </div>
+                  <div className="min-h-24 space-y-1 border-b border-l border-line p-1.5">
+                    {items.map((b) => <Chip key={b.id} b={b} />)}
+                    {!items.some(active) && <p className="px-1 pt-1 text-[11px] text-ok">Free</p>}
+                  </div>
                 </div>
-                {[...technicians().map((t) => t.id), ""].map((tid) => {
-                  const items = (byDay.get(anchor) ?? []).filter((b) => when(b).slot === s && (b.technicianId ?? "") === tid);
-                  return (
-                    <div key={tid || "none"} className="min-h-24 space-y-1 border-b border-l border-line p-1.5">
-                      {items.map((b) => <Chip key={b.id} b={b} />)}
-                      {tid && !items.some(active) && <p className="px-1 pt-1 text-[11px] text-ok">Free</p>}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -351,7 +337,7 @@ function BookingDrawer({ state, booking: b, onClose }: { state: AdminSnapshot; b
   const order = b.orderId ? state.orders.find((o) => o.id === b.orderId) : undefined;
   // The server decides which actions this person may take on this booking now.
   const acts = b.actions;
-  const labels: Record<BookingAction, string> = { ...bookingActionLabels, assign_technician: b.technicianId ? "Change technician" : "Assign technician" };
+  const labels: Record<BookingAction, string> = bookingActionLabels;
 
   return (
     <div className="fixed inset-0 z-[65]">
@@ -375,7 +361,7 @@ function BookingDrawer({ state, booking: b, onClose }: { state: AdminSnapshot; b
           </div>
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <Info k={b.confirmed ? "Appointment" : "Preferred time"} v={<>{fmtDay(ap.date)}<span className="block text-copy">{slots[ap.slot].label} · {slots[ap.slot].time}</span></>} />
-            <Info k="Technician" v={staffName(b.technicianId) || "Not assigned"} />
+            {b.technicianId && <Info k="Technician" v={staffName(b.technicianId)} />}
             <Info k="Product" v={b.product} />
             <Info k="Vehicle" v={<>{b.vehicle.type} · {b.vehicle.make} {b.vehicle.model}<span className="block font-mono text-copy">{b.vehicle.reg ?? "Registration not given"}</span></>} />
             <Info k="Location" v={<span className="inline-flex gap-1.5"><MapPin size={15} className="mt-0.5 shrink-0 text-muted" aria-hidden />{[b.address.place, b.address.town, b.address.county].filter(Boolean).join(", ")}</span>} />
@@ -388,10 +374,10 @@ function BookingDrawer({ state, booking: b, onClose }: { state: AdminSnapshot; b
           {b.notes && <p className="rounded-lg bg-surface px-3 py-2 text-sm text-ink"><span className="font-semibold">Customer note:</span> {b.notes}</p>}
           <Link href={`/admin/customers/${b.customerId}`} className="inline-flex text-sm font-semibold text-accent hover:underline">Open customer profile</Link>
           <Timeline events={b.history} title="Booking history" />
-          <EmailHistory emails={b.emails} canResend={state.me.permissions.capabilities.includes("resend_email")} />
+          <EmailHistory emails={b.emails} canResend />
         </div>
       </div>
-      {dialog && <BookingDialog state={state} booking={b} action={dialog} label={labels[dialog]} onClose={() => setDialog(null)} />}
+      {dialog && <BookingDialog booking={b} action={dialog} label={labels[dialog]} onClose={() => setDialog(null)} />}
     </div>
   );
 }
@@ -405,17 +391,13 @@ function Info({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function BookingDialog({ state, booking: b, action, label, onClose }: { state: AdminSnapshot; booking: Booking; action: BookingAction; label: string; onClose: () => void }) {
+function BookingDialog({ booking: b, action, label, onClose }: { booking: Booking; action: BookingAction; label: string; onClose: () => void }) {
   const ap = when(b);
   const [date, setDate] = useState(ap.date);
   const [slot, setSlot] = useState<SlotId>(ap.slot);
-  const [tech, setTech] = useState(b.technicianId ?? "");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const at = action === "reschedule" || action === "confirm" ? { date, slot } : ap;
-  const checkTech = action === "assign_technician" ? tech : b.technicianId;
-  const clash = checkTech && (action === "assign_technician" || action === "reschedule" || action === "confirm") ? technicianBusy(state, checkTech, at, b.id) : undefined;
   const field = "h-11 w-full rounded-lg border border-line bg-panel px-3 text-sm text-ink focus:border-brand focus:outline-none";
 
   const submit = async () => {
@@ -423,7 +405,6 @@ function BookingDialog({ state, booking: b, action, label, onClose }: { state: A
     setError(null);
     const res = await adminService.bookingAction(b.id, action, {
       appointment: action === "reschedule" || action === "confirm" ? { date, slot } : undefined,
-      technicianId: action === "assign_technician" ? tech || undefined : undefined,
       reason: action !== "add_note" ? text || undefined : undefined,
       note: action === "add_note" ? text || undefined : undefined,
     });
@@ -439,7 +420,7 @@ function BookingDialog({ state, booking: b, action, label, onClose }: { state: A
       footer={
         <>
           <button type="button" onClick={onClose} className="btn btn-secondary rounded-xl">Back</button>
-          <button type="button" disabled={busy || !!clash} onClick={submit} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60 ${action === "cancel" || action === "no_show" ? "bg-danger text-page" : "bg-brand text-navy hover:bg-action-hover"}`}>
+          <button type="button" disabled={busy} onClick={submit} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60 ${action === "cancel" || action === "no_show" ? "bg-danger text-page" : "bg-brand text-navy hover:bg-action-hover"}`}>
             {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
             {label}
           </button>
@@ -467,12 +448,6 @@ function BookingDialog({ state, booking: b, action, label, onClose }: { state: A
         {action === "reschedule" && <p className="text-copy">The customer is emailed the new date and time.</p>}
         {action === "mark_awaiting" && <p className="text-copy">Shows the customer that the team is checking the request.</p>}
         {action === "resend_confirmation" && <p className="text-copy">Send the latest booking email to {b.customer.email} again.</p>}
-        {action === "assign_technician" && <TechPicker state={state} value={tech} onChange={setTech} at={ap} exceptBooking={b.id} />}
-        {clash && (
-          <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2.5 text-danger">
-            Double booking: {staffName(clash.technicianId)} already has {clash.number} at this time.
-          </p>
-        )}
         {(action === "cancel" || action === "no_show" || action === "reschedule" || action === "add_note") && (
           <div>
             <label htmlFor="bd-text" className="mb-1.5 block text-xs font-semibold text-copy">{action === "add_note" ? "Internal note" : action === "cancel" ? "Reason (required)" : "Reason (optional)"}</label>
@@ -480,7 +455,7 @@ function BookingDialog({ state, booking: b, action, label, onClose }: { state: A
             {action === "add_note" && <p className="mt-1.5 flex items-center gap-1.5 text-xs text-copy"><Lock size={13} aria-hidden /> Staff only.</p>}
           </div>
         )}
-        {action === "start" && <p className="text-copy">Mark that the technician has started work on site.</p>}
+        {action === "start" && <p className="text-copy">Mark that the installation has started on site.</p>}
         {action === "complete" && <p className="text-copy">Close this installation as completed. A linked order moves to “Installation Completed”.</p>}
         {error && <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2.5 font-medium text-danger">{error}</p>}
       </div>

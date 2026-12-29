@@ -38,9 +38,8 @@ export type BookingStatus =
 
 export type EmailStatus = "queued" | "processing" | "accepted" | "delivered" | "failed" | "retrying" | "bounced" | "complaint" | "suppressed";
 
-export type Role = "super_admin" | "sales_admin" | "finance" | "support" | "technician";
-
-export type Staff = { id: string; name: string; role: Role; initials: string; active: boolean };
+/** Names of accounts that appear on records (the administrator, and older staff accounts on past records). */
+export type Staff = { id: string; name: string };
 
 export type SlotId = "morning" | "midday" | "afternoon";
 export type Appointment = { date: string /* YYYY-MM-DD, Nairobi */; slot: SlotId };
@@ -118,7 +117,6 @@ export type Order = {
     technicianId?: string;
     location: string;
   };
-  assignedTo?: string;
   /** The customer's own notes from checkout. */
   notes?: string;
   history: ActivityEvent[];
@@ -168,21 +166,19 @@ export type ActivityEntry = { id: string; at: string; by: string; actorType: "cu
 
 export type OrderAction =
   | "mark_awaiting" | "confirm" | "process" | "ready" | "dispatch" | "deliver"
-  | "schedule_installation" | "assign_technician" | "complete_installation" | "complete"
+  | "schedule_installation" | "complete_installation" | "complete"
   | "cancel" | "return" | "record_payment" | "mark_payment_pending" | "payment_failed" | "refund"
-  | "assign_staff" | "send_update" | "add_note" | "resend_confirmation";
+  | "send_update" | "add_note" | "resend_confirmation";
 
 export type BookingAction =
-  | "mark_awaiting" | "confirm" | "assign_technician" | "reschedule" | "start" | "complete"
+  | "mark_awaiting" | "confirm" | "reschedule" | "start" | "complete"
   | "cancel" | "no_show" | "add_note" | "resend_confirmation";
 
 export type Me = {
   id: string;
   name: string;
   email: string;
-  role: Role;
   initials: string;
-  permissions: { order: OrderAction[] | "all"; booking: BookingAction[] | "all"; capabilities: ("view" | "resend_email" | "email_health" | "customer_note" | "view_customers" | "export_customers" | "view_emails" | "view_audit" | "manage_prices" | "manage_discounts" | "manage_staff")[] };
 };
 
 /** Everything the admin console shows, as one response from GET /api/admin/snapshot. */
@@ -202,8 +198,6 @@ export type ActionPayload = {
   reason?: string;
   customerMessage?: string;
   appointment?: Appointment;
-  technicianId?: string;
-  staffId?: string | null;
   amount?: number;
   reference?: string;
   vehicle?: Vehicle;

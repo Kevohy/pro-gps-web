@@ -29,7 +29,6 @@ const columns: Col[] = [
   { id: "status", label: "Order status", cell: (o) => <StatusBadge tone={orderStatus[o.status].tone} label={orderStatus[o.status].label} />, csv: (o) => orderStatus[o.status].label },
   { id: "delivery", label: "Delivery", cell: (o) => deliveryMethod[o.delivery.method], csv: (o) => deliveryMethod[o.delivery.method] },
   { id: "install", label: "Installation", cell: (o) => <StatusBadge tone={installationStatus[o.installation.status].tone} label={installationStatus[o.installation.status].label} />, csv: (o) => installationStatus[o.installation.status].label },
-  { id: "staff", label: "Assigned to", cell: (o, staffName) => staffName(o.assignedTo) || <span className="text-muted">Unassigned</span>, csv: (o, staffName) => staffName(o.assignedTo) ?? "" },
 ];
 
 const COLS_KEY = "protrack-admin-order-cols";

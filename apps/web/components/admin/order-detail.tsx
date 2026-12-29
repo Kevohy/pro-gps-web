@@ -2,22 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AlertTriangle, ArrowRight, Ban, CalendarDays, CheckCircle2, ChevronDown, CircleDollarSign, Loader2, Lock, Mail, MoreHorizontal, NotebookPen, PackageSearch, Printer, Send, Truck, UserCog, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, Ban, CalendarDays, CheckCircle2, ChevronDown, CircleDollarSign, Loader2, Lock, Mail, MoreHorizontal, NotebookPen, PackageSearch, Printer, Send, Truck, Wrench } from "lucide-react";
 import { adminService, useAdmin } from "@/lib/admin/store";
-import { actionLabels, deliveryMethod, deliveryStatus, installationStatus, orderStatus, paymentMethod, paymentStatus, roles, sensitive, slots } from "@/lib/orders/status";
+import { actionLabels, bookingStatus, deliveryMethod, deliveryStatus, installationStatus, orderStatus, paymentMethod, paymentStatus, sensitive, slots } from "@/lib/orders/status";
 import { addDays, fmtDate, fmtDateTime, fmtDay, fmtTime, ksh, nairobiDay } from "@/lib/orders/format";
-import type { ActionPayload, ActivityEvent, AdminSnapshot, Booking, Order, OrderAction, SlotId } from "@/lib/orders/types";
+import type { ActionPayload, ActivityEvent, AdminSnapshot, Order, OrderAction, SlotId } from "@/lib/orders/types";
 import { AdminPage, card } from "@/components/admin/shell";
 import { EmailHistory } from "@/components/admin/email-history";
 import { Dialog, Empty, Skeleton, StatusBadge } from "@/components/orders/ui";
 
-const workflow: (OrderAction | "print")[] = ["confirm", "process", "ready", "dispatch", "deliver", "schedule_installation", "assign_technician", "complete_installation", "complete"];
-
-const ACTIVE_BOOKING = ["confirmed", "technician_assigned", "rescheduled", "in_progress"];
-/** Display hint only: the database refuses a double booking even if this misses one. */
-export function technicianBusy(state: AdminSnapshot, techId: string, at: { date: string; slot: SlotId }, exceptBooking?: string): Booking | undefined {
-  return state.bookings.find((b) => b.id !== exceptBooking && b.technicianId === techId && ACTIVE_BOOKING.includes(b.status) && b.confirmed?.date === at.date && b.confirmed?.slot === at.slot);
-}
+const workflow: (OrderAction | "print")[] = ["confirm", "process", "ready", "dispatch", "deliver", "schedule_installation", "complete_installation", "complete"];
 
 export function OrderDetail({ id }: { id: string }) {
   const state = useAdmin();
@@ -44,9 +38,8 @@ export function OrderDetail({ id }: { id: string }) {
 type DialogKind = OrderAction | null;
 
 function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
-  const me = state.me;
   const staffName = (id?: string) => state.staff.find((x) => x.id === id)?.name;
-  // The server sends only the actions this person may take on this order right now.
+  // The server sends the actions that fit this order's current status.
   const allowed: (OrderAction | "print")[] = [...o.actions, "print"];
   const primary = allowed.filter((a) => workflow.includes(a));
   const more = allowed.filter((a) => !workflow.includes(a));
@@ -81,13 +74,11 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
     dispatch: <Truck size={16} aria-hidden />,
     deliver: <Truck size={16} aria-hidden />,
     schedule_installation: <CalendarDays size={16} aria-hidden />,
-    assign_technician: <Wrench size={16} aria-hidden />,
     complete_installation: <Wrench size={16} aria-hidden />,
     complete: <CheckCircle2 size={16} aria-hidden />,
     cancel: <Ban size={16} aria-hidden />,
     refund: <CircleDollarSign size={16} aria-hidden />,
     record_payment: <CircleDollarSign size={16} aria-hidden />,
-    assign_staff: <UserCog size={16} aria-hidden />,
     send_update: <Send size={16} aria-hidden />,
     add_note: <NotebookPen size={16} aria-hidden />,
     resend_confirmation: <Mail size={16} aria-hidden />,
@@ -136,11 +127,6 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
         </div>
       }
     >
-      {me.role !== "super_admin" && (
-        <p className="mb-4 rounded-xl bg-info-bg px-4 py-2.5 text-sm text-info" data-print-hide>
-          Signed in as <strong>{roles[me.role]}</strong>: only actions this role may take are shown. The server checks every action again.
-        </p>
-      )}
       {primary.length === 0 && ["completed", "cancelled", "returned"].includes(o.status) && (
         <p className="mb-4 flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm text-copy ring-1 ring-line">
           <Lock size={15} aria-hidden /> This order is {st.label.toLowerCase()}. Its history is kept in full below.
@@ -217,7 +203,7 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
                   <KV k="Location" v={o.installation.location} />
                   {booking && <KV k="Preferred" v={`${fmtDay(booking.preferred.date)}, ${slots[booking.preferred.slot].label}`} />}
                   <KV k="Confirmed" v={o.installation.confirmed ? `${fmtDay(o.installation.confirmed.date)}, ${slots[o.installation.confirmed.slot].time}` : "Not scheduled"} />
-                  <KV k="Technician" v={staffName(o.installation.technicianId) || "Not assigned"} />
+                  {o.installation.technicianId && <KV k="Technician" v={staffName(o.installation.technicianId)} />}
                   {booking && <KV k="Booking" v={<Link href={`/admin/bookings?open=${booking.id}`} className="font-mono font-semibold text-accent hover:underline">{booking.number}</Link>} />}
                 </dl>
               ) : (
@@ -237,7 +223,6 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
               <KV k="Last update" v={fmtDateTime(o.updatedAt)} />
               <KV k="Status" v={<StatusBadge tone={st.tone} label={st.label} />} />
               <KV k="Source" v={o.source.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase())} />
-              <KV k="Assigned to" v={staffName(o.assignedTo) || "Unassigned"} />
               <KV k="Fulfilment" v={`${deliveryMethod[o.delivery.method]}${o.delivery.method !== "technician_visit" ? ` · ${deliveryStatus[o.delivery.status].label}` : ""}`} />
             </dl>
             {o.notes && <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-sm text-ink"><span className="font-semibold">Customer note:</span> {o.notes}</p>}
@@ -275,11 +260,11 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
             </div>
           </Section>
 
-          <EmailHistory emails={o.emails} canResend={me.permissions.capabilities.includes("resend_email")} />
+          <EmailHistory emails={o.emails} canResend />
         </div>
       </div>
 
-      {dialog && <ActionDialog action={dialog} order={o} state={state} onClose={() => setDialog(null)} run={run} />}
+      {dialog && <ActionDialog action={dialog} order={o} onClose={() => setDialog(null)} run={run} />}
       {toast && (
         <div role="status" className="toast-in fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-page shadow-xl">
           <CheckCircle2 size={16} className="mr-2 inline" aria-hidden />
@@ -292,7 +277,7 @@ function Detail({ state, order: o }: { state: AdminSnapshot; order: Order }) {
 
 /* ---------------- dialogs ---------------- */
 
-function ActionDialog({ action, order: o, state, onClose, run }: { action: OrderAction; order: Order; state: AdminSnapshot; onClose: () => void; run: (a: OrderAction, p?: ActionPayload) => Promise<string | null> }) {
+function ActionDialog({ action, order: o, onClose, run }: { action: OrderAction; order: Order; onClose: () => void; run: (a: OrderAction, p?: ActionPayload) => Promise<string | null> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -300,25 +285,17 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
   const [date, setDate] = useState(o.installation.confirmed?.date ?? addDays(nairobiDay(new Date()), 1));
   const [slot, setSlot] = useState<SlotId>(o.installation.confirmed?.slot ?? "morning");
   const [vehicle, setVehicle] = useState({ type: "Car", make: "", model: "", reg: "" });
-  const staffName = (id?: string) => state.staff.find((x) => x.id === id)?.name;
-  const [tech, setTech] = useState(o.installation.technicianId ?? "");
-  const [staffId, setStaffId] = useState(o.assignedTo ?? "");
   const [ref, setRef] = useState("");
   const outstanding = Math.max(0, o.total - o.payment.amountPaid);
   const refundable = o.payment.amountPaid - o.payment.amountRefunded;
   const [amount, setAmount] = useState(String(action === "refund" ? refundable : outstanding));
   const [msg, setMsg] = useState("");
 
-  const ap = action === "assign_technician" ? o.installation.confirmed : { date, slot };
-  const clash = tech && ap ? technicianBusy(state, tech, ap, o.installation.bookingId) : undefined;
-
   const submit = async () => {
     setBusy(true);
     setError(null);
     const payload: ActionPayload = { note: note || undefined };
-    if (action === "schedule_installation") Object.assign(payload, { appointment: { date, slot }, technicianId: tech || undefined, vehicle: vehicle.make && vehicle.model ? { ...vehicle, reg: vehicle.reg || undefined } : undefined });
-    if (action === "assign_technician") payload.technicianId = tech;
-    if (action === "assign_staff") payload.staffId = staffId || null;
+    if (action === "schedule_installation") Object.assign(payload, { appointment: { date, slot }, vehicle: vehicle.make && vehicle.model ? { ...vehicle, reg: vehicle.reg || undefined } : undefined });
     if (action === "cancel" || action === "return" || action === "payment_failed") payload.reason = reason;
     if (action === "refund") Object.assign(payload, { amount: Number(amount), reason, reference: ref.trim() });
     if (action === "record_payment") Object.assign(payload, { amount: Number(amount), reference: ref.trim() });
@@ -342,7 +319,7 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
           <button type="button" onClick={onClose} className="btn btn-secondary rounded-xl">Cancel</button>
           <button
             type="button"
-            disabled={busy || !!clash}
+            disabled={busy}
             onClick={submit}
             className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60 ${danger ? "bg-danger text-page" : "bg-brand text-navy hover:bg-action-hover"}`}
           >
@@ -383,7 +360,6 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
                 </select>
               </Labeled>
             </div>
-            <TechPicker state={state} value={tech} onChange={setTech} at={{ date, slot }} exceptBooking={o.installation.bookingId} optional />
             <fieldset className="grid gap-3 sm:grid-cols-2">
               <legend className="mb-1.5 text-xs font-semibold text-copy">Vehicle (optional, can be added later)</legend>
               <input aria-label="Vehicle make" placeholder="Make, e.g. Toyota" value={vehicle.make} onChange={(e) => setVehicle({ ...vehicle, make: e.target.value })} className={field} />
@@ -391,23 +367,6 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
               <input aria-label="Registration" placeholder="Registration, e.g. KDA 123A" value={vehicle.reg} onChange={(e) => setVehicle({ ...vehicle, reg: e.target.value.toUpperCase() })} className={`${field} font-mono`} />
             </fieldset>
           </>
-        )}
-        {action === "assign_technician" && <TechPicker state={state} value={tech} onChange={setTech} at={o.installation.confirmed} exceptBooking={o.installation.bookingId} />}
-        {clash && (
-          <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2.5 text-danger">
-            Double booking: {staffName(clash.technicianId)} already has {clash.number} at this time. Choose another technician or time.
-          </p>
-        )}
-
-        {action === "assign_staff" && (
-          <Labeled id="d-staff" label="Staff member">
-            <select id="d-staff" value={staffId} onChange={(e) => setStaffId(e.target.value)} className={field}>
-              <option value="">Nobody (unassign)</option>
-              {state.staff.filter((s) => s.role !== "technician" && s.active).map((s) => (
-                <option key={s.id} value={s.id}>{s.name} · {roles[s.role]}</option>
-              ))}
-            </select>
-          </Labeled>
         )}
         {(action === "cancel" || action === "return" || action === "payment_failed") && (
           <Labeled id="d-reason" label={action === "cancel" ? "Reason (required)" : "Reason"}>
@@ -458,7 +417,7 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
           </>
         )}
         {!["add_note", "send_update", "cancel", "return", "payment_failed", "refund"].includes(action) && (
-          <Labeled id="d-note2" label="Note for the history (optional, staff only)">
+          <Labeled id="d-note2" label="Note for the history (optional, admin only)">
             <textarea id="d-note2" value={note} onChange={(e) => setNote(e.target.value)} className={`${area} min-h-16`} />
           </Labeled>
         )}
@@ -469,33 +428,6 @@ function ActionDialog({ action, order: o, state, onClose, run }: { action: Order
         )}
       </div>
     </Dialog>
-  );
-}
-
-export function TechPicker({ state, value, onChange, at, exceptBooking, optional }: { state: AdminSnapshot; value: string; onChange: (v: string) => void; at?: { date: string; slot: SlotId }; exceptBooking?: string; optional?: boolean }) {
-  return (
-    <fieldset>
-      <legend className="mb-1.5 text-xs font-semibold text-copy">Technician{optional ? " (optional)" : ""}</legend>
-      <div className="grid gap-2">
-        {optional && (
-          <label className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm ${value === "" ? "border-brand bg-brand-50" : "border-line"}`}>
-            <input type="radio" name="tech" checked={value === ""} onChange={() => onChange("")} className="accent-[var(--color-brand)]" />
-            Assign later
-          </label>
-        )}
-        {state.staff.filter((t) => t.role === "technician" && t.active).map((t) => {
-          const busy = at ? technicianBusy(state, t.id, at, exceptBooking) : undefined;
-          return (
-            <label key={t.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm ${value === t.id ? "border-brand bg-brand-50" : "border-line"}`}>
-              <input type="radio" name="tech" checked={value === t.id} onChange={() => onChange(t.id)} className="accent-[var(--color-brand)]" />
-              <span className="flex-1 text-ink">{t.name}</span>
-              {busy ? <StatusBadge tone="danger" label={`Booked: ${busy.number}`} /> : at ? <StatusBadge tone="ok" label="Free" /> : null}
-            </label>
-          );
-        })}
-        {!state.staff.some((t) => t.role === "technician" && t.active) && <p className="text-sm text-copy">No active technicians. A super admin can add one with the create-admin command.</p>}
-      </div>
-    </fieldset>
   );
 }
 
@@ -544,7 +476,7 @@ export function Timeline({ events, title = "Order history" }: { events: Activity
                 {e.from && e.to && e.kind === "status" && (
                   <>
                     {" · "}
-                    {orderStatus[e.from as keyof typeof orderStatus]?.label ?? e.from} → {orderStatus[e.to as keyof typeof orderStatus]?.label ?? e.to}
+                    {orderStatus[e.from as keyof typeof orderStatus]?.label ?? bookingStatus[e.from as keyof typeof bookingStatus]?.label ?? e.from} → {orderStatus[e.to as keyof typeof orderStatus]?.label ?? bookingStatus[e.to as keyof typeof bookingStatus]?.label ?? e.to}
                   </>
                 )}
                 {e.from && e.to && e.kind === "payment" && (

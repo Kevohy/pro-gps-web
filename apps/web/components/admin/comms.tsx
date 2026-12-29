@@ -156,12 +156,11 @@ const commTabs: [CommTab, string][] = [
 type CommTab = "dashboard" | "history" | "failed" | "pending" | "templates" | "health";
 
 export function Communication() {
-  const state = useAdmin();
   const { params, set } = useQuery();
   const tab: CommTab = commTabs.find(([k]) => k === params.get("tab"))?.[0] ?? "dashboard";
-  const canHealth = state?.me.permissions.capabilities.includes("email_health") ?? false;
-  const canResend = state?.me.permissions.capabilities.includes("resend_email") ?? false;
-  const tabs = commTabs.filter(([k]) => k !== "health" || canHealth);
+  const canHealth = true;
+  const canResend = true;
+  const tabs = commTabs;
 
   return (
     <AdminPage title="Communication" crumbs={[{ name: "Communication" }, { name: commTabs.find(([k]) => k === tab)![1] }]} description="Every customer and admin email, from the database. Times in Nairobi (EAT).">

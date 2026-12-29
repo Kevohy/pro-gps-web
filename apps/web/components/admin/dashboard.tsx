@@ -226,7 +226,7 @@ function Overview({ state, range }: { state: AdminSnapshot; range: Range }) {
         <Panel title="Upcoming installations" href="/admin/bookings?view=calendar" icon={<Wrench size={16} aria-hidden />} empty="Nothing scheduled.">
           {upcoming.map((b) => {
             const ap = b.confirmed ?? b.preferred;
-            return <Row key={b.id} href={`/admin/bookings?open=${b.id}`} title={`${fmtDay(ap.date).replace(/ \d{4}$/, "")}`} sub={`${slots[ap.slot].time} · ${b.customer.name} · ${b.address.town}`} right={<span className="text-xs text-copy">{staffName(b.technicianId) || "No technician"}</span>} />;
+            return <Row key={b.id} href={`/admin/bookings?open=${b.id}`} title={`${fmtDay(ap.date).replace(/ \d{4}$/, "")}`} sub={`${slots[ap.slot].time} · ${b.customer.name} · ${b.address.town}`} right={b.technicianId ? <span className="text-xs text-copy">{staffName(b.technicianId)}</span> : undefined} />;
           })}
         </Panel>
         <Panel title="Email problems" href="/admin/communication?tab=failed" icon={<MailWarning size={16} aria-hidden />} empty="No failed or delayed emails.">

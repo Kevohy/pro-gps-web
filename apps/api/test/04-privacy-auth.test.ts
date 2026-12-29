@@ -4,7 +4,8 @@ import "./setup.ts";
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { closeEvents } from "../src/events.ts";
-import { Client, mails, orderBody, orderId, pool, resetDb, STAFF, STAFF_PASSWORD, staffClient, trackingCode } from "./helpers.ts";
+import { Client, LEGACY_STAFF, mails, orderBody, orderId, pool, resetDb, STAFF, STAFF_PASSWORD, staffClient, trackingCode } from "./helpers.ts";
+import { sha256 } from "../src/util.ts";
 
 before(resetDb);
 after(async () => { await closeEvents(); await pool.end(); });
@@ -105,10 +106,11 @@ describe("staff sign-in and permissions", () => {
 
   test("an account locks after 5 wrong passwords", async () => {
     const c = new Client();
-    for (let i = 0; i < 5; i++) assert.equal((await c.post("/v1/admin/login", { email: STAFF.sales.email, password: "wrong-password-123" })).status, 401);
-    const r = await c.post("/v1/admin/login", { email: STAFF.sales.email, password: STAFF_PASSWORD });
-    assert.notEqual(r.status, 200, "locked even with the right password");
+    for (let i = 0; i < 5; i++) assert.equal((await c.post("/v1/admin/login", { email: STAFF.owner.email, password: "wrong-password-123" })).status, 401);
+    const r = await new Client().post("/v1/admin/login", { email: STAFF.owner.email, password: STAFF_PASSWORD });
+    assert.equal(r.status, 429, "locked even with the right password");
     assert.doesNotMatch(r.text, new RegExp(STAFF_PASSWORD));
+    await pool.query("update staff_users set failed_logins = 0, locked_until = null");
   });
 
   test("signing out ends the session", async () => {
@@ -118,22 +120,27 @@ describe("staff sign-in and permissions", () => {
     assert.equal((await c.get("/v1/admin/me")).status, 401);
   });
 
-  test("roles only do what they are allowed to", async () => {
-    const id = (await pool.query("select id from orders limit 1")).rows[0].id;
-    const tech = await staffClient("tech1");
-    const support = await staffClient("support");
-    const finance = await staffClient("finance");
-    assert.equal((await tech.get("/v1/admin/email-health")).status, 403);
-    assert.equal((await support.get("/v1/admin/email-health")).status, 403);
-    assert.equal((await support.post(`/v1/admin/orders/${id}/actions`, { action: "record_payment", payload: { amount: 100, reference: "QAB12CD34E" } })).status, 403);
-    assert.equal((await finance.post(`/v1/admin/orders/${id}/actions`, { action: "cancel", payload: { reason: "no" } })).status, 403);
+  test("older staff accounts (other roles) cannot sign in, even with the right password", async () => {
+    for (const s of Object.values(LEGACY_STAFF)) {
+      const r = await new Client().post("/v1/admin/login", { email: s.email, password: STAFF_PASSWORD });
+      assert.equal(r.status, 401, s.email);
+      assert.equal(r.json.error, "bad_login", "same answer as a wrong password");
+    }
+    // An old session left in the database does not work either.
+    const sales = (await pool.query("select id from staff_users where email = $1", [LEGACY_STAFF.sales.email])).rows[0].id;
+    await pool.query("insert into staff_sessions (token_hash, staff_id, expires_at) values ($1, $2, now() + interval '1 hour')", [sha256("legacy-session-token"), sales]);
+    const c = new Client();
+    c.cookies.set("pt_admin", "legacy-session-token");
+    assert.equal((await c.get("/v1/admin/snapshot")).status, 401);
+    // The records themselves are kept.
+    assert.equal((await pool.query("select count(*)::int as n from staff_users where role <> 'super_admin'")).rows[0].n, Object.keys(LEGACY_STAFF).length);
   });
 });
 
 describe("payments need evidence", () => {
   test("a payment without a reference is refused; a duplicate reference is refused", async () => {
     const id = (await pool.query("select id from orders limit 1")).rows[0].id;
-    const finance = await staffClient("finance");
+    const finance = await staffClient("owner");
     assert.equal((await finance.post(`/v1/admin/orders/${id}/actions`, { action: "record_payment", payload: { amount: 1000 } })).status, 400);
     assert.equal((await finance.post(`/v1/admin/orders/${id}/actions`, { action: "record_payment", payload: { amount: 10_000_000, reference: "QBIG000001" } })).status, 400, "more than owed");
     assert.equal((await finance.post(`/v1/admin/orders/${id}/actions`, { action: "record_payment", payload: { amount: 1000, reference: "QAB12CD34E" } })).status, 200);
