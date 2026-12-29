@@ -1,10 +1,9 @@
 import type pg from "pg";
 import { requestId } from "./guard.ts";
 import { one } from "./db.ts";
-import type { Role } from "./domain.ts";
 
 /** Who did something. Written into every history row. */
-export type Actor = { type: "staff" | "customer" | "system"; id?: string; name: string; role?: Role; ip?: string };
+export type Actor = { type: "staff" | "customer" | "system"; id?: string; name: string; ip?: string };
 
 export const SYSTEM: Actor = { type: "system", name: "System" };
 

@@ -95,69 +95,24 @@ export const paymentMethodLabel: Record<string, string> = {
   cash_on_installation: "Pay on installation",
 };
 
-/* ---------------- Roles ---------------- */
+/* ---------------- The administrator ---------------- */
 
-export const ROLES = ["super_admin", "sales_admin", "finance", "support", "technician"] as const;
-export type Role = (typeof ROLES)[number];
+/**
+ * The console has ONE administrator with full access. There are no other staff roles:
+ * only the primary super_admin account can sign in (see auth.ts). Older rows with other
+ * roles are kept for history but can never sign in.
+ */
+export const ADMIN_ROLE = "super_admin";
 
 export type OrderAction =
   | "mark_awaiting" | "confirm" | "process" | "ready" | "dispatch" | "deliver"
-  | "schedule_installation" | "assign_technician" | "complete_installation" | "complete"
+  | "schedule_installation" | "complete_installation" | "complete"
   | "cancel" | "return" | "record_payment" | "mark_payment_pending" | "payment_failed" | "refund"
-  | "assign_staff" | "send_update" | "add_note" | "resend_confirmation";
+  | "send_update" | "add_note" | "resend_confirmation";
 
 export type BookingAction =
-  | "mark_awaiting" | "confirm" | "assign_technician" | "reschedule" | "start" | "complete"
+  | "mark_awaiting" | "confirm" | "reschedule" | "start" | "complete"
   | "cancel" | "no_show" | "add_note" | "resend_confirmation";
-
-/**
- * What each role may do besides order and booking actions. Explicit, least privilege:
- *  - view_customers: see every customer (technicians see only their own jobs' customers)
- *  - export_customers: download customer lists
- *  - view_emails: see the email history (it holds customer addresses)
- *  - view_audit: see the security and activity log
- *  - manage_prices, manage_discounts, manage_staff: change catalogue prices, promo codes, accounts
- */
-export type StaffCapability =
-  | "view" | "resend_email" | "email_health" | "customer_note"
-  | "view_customers" | "export_customers" | "view_emails" | "view_audit"
-  | "manage_prices" | "manage_discounts" | "manage_staff";
-
-const orderPerms: Record<Role, OrderAction[] | "all"> = {
-  super_admin: "all",
-  sales_admin: ["mark_awaiting", "confirm", "process", "ready", "dispatch", "deliver", "schedule_installation", "assign_technician", "complete_installation", "complete", "cancel", "return", "assign_staff", "send_update", "add_note", "resend_confirmation"],
-  finance: ["record_payment", "mark_payment_pending", "payment_failed", "refund", "add_note"],
-  support: ["mark_awaiting", "schedule_installation", "send_update", "add_note", "resend_confirmation"],
-  technician: ["complete_installation", "add_note"],
-};
-
-const bookingPerms: Record<Role, BookingAction[] | "all"> = {
-  super_admin: "all",
-  sales_admin: "all",
-  finance: ["add_note"],
-  support: ["mark_awaiting", "confirm", "reschedule", "cancel", "add_note", "resend_confirmation"],
-  technician: ["start", "complete", "no_show", "add_note"],
-};
-
-const capabilities: Record<Role, StaffCapability[]> = {
-  super_admin: ["view", "resend_email", "email_health", "customer_note", "view_customers", "export_customers", "view_emails", "view_audit", "manage_prices", "manage_discounts", "manage_staff"],
-  sales_admin: ["view", "resend_email", "email_health", "customer_note", "view_customers", "export_customers", "view_emails"],
-  finance: ["view", "customer_note", "view_customers", "export_customers"],
-  support: ["view", "resend_email", "customer_note", "view_customers", "view_emails"],
-  technician: ["view"],
-};
-
-export const canOrder = (r: Role, a: OrderAction) => orderPerms[r] === "all" || (orderPerms[r] as OrderAction[]).includes(a);
-export const canBooking = (r: Role, a: BookingAction) => bookingPerms[r] === "all" || (bookingPerms[r] as BookingAction[]).includes(a);
-export const canDo = (r: Role, c: StaffCapability) => capabilities[r].includes(c);
-
-export function permissionsFor(r: Role) {
-  return {
-    order: orderPerms[r] === "all" ? "all" : orderPerms[r],
-    booking: bookingPerms[r] === "all" ? "all" : bookingPerms[r],
-    capabilities: capabilities[r],
-  };
-}
 
 /* ---------------- Allowed order changes ---------------- */
 
@@ -189,7 +144,6 @@ export function orderActionsFor(o: OrderState): OrderAction[] {
   const inst = o.installation_status;
   if (o.install_required && inst === "to_schedule" && (["confirmed", "processing", "ready_for_dispatch", "delivered"] as OrderStatus[]).includes(s))
     a.push("schedule_installation");
-  if (o.install_required && inst === "scheduled" && !closedOrder(s)) a.push("assign_technician");
   if (o.install_required && ["scheduled", "technician_assigned", "in_progress"].includes(inst) && !closedOrder(s)) a.push("complete_installation");
 
   const fulfilled = o.install_required ? s === "installation_completed" : s === "delivered";
@@ -202,11 +156,11 @@ export function orderActionsFor(o: OrderState): OrderAction[] {
   if (s !== "cancelled" && (p === "unpaid" || p === "failed")) a.push("mark_payment_pending");
   if (s !== "cancelled" && (p === "unpaid" || p === "pending")) a.push("payment_failed");
   if (o.amount_paid - o.amount_refunded > 0) a.push("refund");
-  a.push("assign_staff", "send_update", "add_note", "resend_confirmation");
+  a.push("send_update", "add_note", "resend_confirmation");
   return a;
 }
 
-export type BookingState = { status: BookingStatus; confirmed_date: string | null; technician_id: string | null };
+export type BookingState = { status: BookingStatus; confirmed_date: string | null };
 
 const activeBooking = (s: BookingStatus) => !["completed", "cancelled", "no_show"].includes(s);
 
@@ -215,10 +169,11 @@ export function bookingActionsFor(b: BookingState): BookingAction[] {
   const a: BookingAction[] = [];
   if (s === "requested") a.push("mark_awaiting");
   if (s === "requested" || s === "awaiting_confirmation") a.push("confirm");
-  if (["confirmed", "technician_assigned", "rescheduled"].includes(s)) a.push("assign_technician");
+  // technician_assigned only appears on older bookings (from before the single-admin console).
+  const booked = ["confirmed", "technician_assigned", "rescheduled"].includes(s);
   if (activeBooking(s) && s !== "in_progress") a.push("reschedule");
-  if (["confirmed", "technician_assigned", "rescheduled"].includes(s) && b.technician_id) a.push("start");
-  if (s === "in_progress" || (["confirmed", "technician_assigned", "rescheduled"].includes(s) && b.technician_id)) a.push("complete");
+  if (booked) a.push("start");
+  if (s === "in_progress" || booked) a.push("complete");
   if (activeBooking(s)) a.push("cancel");
   if (["confirmed", "technician_assigned", "rescheduled"].includes(s)) a.push("no_show");
   a.push("add_note", "resend_confirmation");

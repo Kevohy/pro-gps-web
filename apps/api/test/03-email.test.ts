@@ -76,9 +76,6 @@ describe("when email is down (test 4)", () => {
     await runOnce();
     const again = await emailJobs("recipient = $1 and category = $2", [failed.recipient, failed.category]);
     assert.ok(again.some((j) => j.status === "accepted"));
-    // Technicians cannot resend emails.
-    const tech = await staffClient("tech1");
-    assert.equal((await tech.post(`/v1/admin/emails/${failed.id}/resend`, {})).status, 403);
   });
 });
 

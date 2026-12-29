@@ -12,7 +12,6 @@ import type {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
-  Role,
   SlotId,
 } from "@/lib/orders/types";
 
@@ -109,13 +108,6 @@ export const slots: Record<SlotId, { label: string; time: string }> = {
   afternoon: { label: "Afternoon", time: "2:00 pm – 5:00 pm" },
 };
 
-export const roles: Record<Role, string> = {
-  super_admin: "Super Administrator",
-  sales_admin: "Sales Administrator",
-  finance: "Finance Officer",
-  support: "Customer Support",
-  technician: "Installation Technician",
-};
 
 /* ---------------- Action labels ---------------- */
 
@@ -127,7 +119,6 @@ export const actionLabels: Record<OrderAction, string> = {
   dispatch: "Mark as dispatched",
   deliver: "Mark as delivered",
   schedule_installation: "Schedule installation",
-  assign_technician: "Assign technician",
   complete_installation: "Mark installation completed",
   complete: "Complete order",
   cancel: "Cancel order",
@@ -136,7 +127,6 @@ export const actionLabels: Record<OrderAction, string> = {
   record_payment: "Record verified payment",
   mark_payment_pending: "Mark payment pending",
   payment_failed: "Mark payment failed",
-  assign_staff: "Assign staff",
   send_update: "Send customer update",
   add_note: "Add internal note",
   resend_confirmation: "Resend confirmation email",
@@ -145,7 +135,6 @@ export const actionLabels: Record<OrderAction, string> = {
 export const bookingActionLabels: Record<BookingAction, string> = {
   mark_awaiting: "Mark awaiting confirmation",
   confirm: "Confirm booking",
-  assign_technician: "Assign technician",
   reschedule: "Reschedule",
   start: "Start installation",
   complete: "Mark completed",
@@ -195,12 +184,14 @@ export function customerTimeline(o: CustomerOrder): TimelineStep[] {
 
 export function bookingTimeline(b: CustomerBooking): TimelineStep[] {
   const ended = b.status === "cancelled" || b.status === "no_show";
-  const stages: BookingStatus[] = ended ? ["requested", b.status] : ["requested", "confirmed", "technician_assigned", "in_progress", "completed"];
+  // "Technician assigned" only shows on older bookings that reached it.
+  const tech = b.status === "technician_assigned" || b.timeline.some((e) => e.status === "technician_assigned");
+  const stages: BookingStatus[] = ended ? ["requested", b.status] : ["requested", "confirmed", ...(tech ? ["technician_assigned" as const] : []), "in_progress", "completed"];
   const reachedAt = new Map<string, string>();
   for (const e of b.timeline) if (e.status) reachedAt.set(e.status, e.at);
   reachedAt.set("requested", b.createdAt);
   const current: BookingStatus =
-    b.status === "awaiting_confirmation" ? "requested" : b.status === "rescheduled" ? (b.technician ? "technician_assigned" : "confirmed") : b.status;
+    b.status === "awaiting_confirmation" ? "requested" : b.status === "rescheduled" ? (b.technician && tech ? "technician_assigned" : "confirmed") : b.status;
   const idx = stages.indexOf(current);
   return stages.map((s, i) => ({
     status: s,

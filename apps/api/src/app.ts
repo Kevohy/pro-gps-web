@@ -7,7 +7,7 @@ import { z, ZodError } from "zod";
 import { config } from "./config.ts";
 import { pool, tx } from "./db.ts";
 import { addCustomerNote, emailEvents, emailHealth, emailList, markRead, snapshot, templateList, templatePreview } from "./admin.ts";
-import { login, logout, reauthenticate, requireRecentSignIn, session, type StaffSession } from "./auth.ts";
+import { accountOverview, changePassword, login, logout, reauthenticate, requireRecentSignIn, revokeAllSessions, revokeSession, session, type StaffSession } from "./auth.ts";
 import { changePrice, couponInput, createCoupon, listCoupons, priceChangeInput, priceHistory, setCouponActive } from "./catalog-admin.ts";
 import { checkTurnstile, financialFields, limitOrThrow, overLimit, requestContext, securityEvent } from "./guard.ts";
 import { handleMpesaCallback, mpesaEnabled, requestMpesaPayment } from "./payments.ts";
@@ -21,8 +21,8 @@ import { createOrder, customerCancelRequest, customerOrder, orderAction, resendE
 import { activity, type Actor } from "./records.ts";
 import { endSession, placedEntity, requestCode, sessionEntity, tracked, verifyCode, type Kind } from "./tracking.ts";
 import { actionPayload, bookingInput, emailField, firstIssue, orderInput, quoteInput, referenceField, turnstileField } from "./validate.ts";
-import { canDo, type BookingAction, type OrderAction } from "./domain.ts";
-import { errorCode, forbidden, HttpError } from "./util.ts";
+import { type BookingAction, type OrderAction } from "./domain.ts";
+import { errorCode, HttpError } from "./util.ts";
 
 type Env = { Variables: { staff: StaffSession; ip: string; requestId: string } };
 
@@ -74,7 +74,7 @@ async function json(c: Context) {
 
 const SENSITIVE_ORDER_ACTIONS = ["record_payment", "refund", "payment_failed", "mark_payment_pending"];
 
-const staffActor = (s: StaffSession, ip: string): Actor & { id: string; role: StaffSession["role"] } => ({ type: "staff", id: s.id, name: s.name, role: s.role, ip });
+const staffActor = (s: StaffSession, ip: string): Actor & { id: string } => ({ type: "staff", id: s.id, name: s.name, ip });
 
 export function buildApp() {
   const app = new Hono<Env>();
@@ -260,7 +260,8 @@ export function buildApp() {
     return c.json({ staff: r.staff });
   });
 
-  // Everything else under /v1/admin requires a valid staff session, checked here on the server.
+  // Everything else under /v1/admin requires the administrator's valid session, checked here on
+  // the server. session() only ever returns the one primary administrator (auth.ts).
   app.use("/v1/admin/*", async (c, next) => {
     if (c.req.path === "/v1/admin/login") return next();
     const s = await session(getCookie(c, COOKIES.admin));
@@ -288,7 +289,33 @@ export function buildApp() {
 
   app.get("/v1/admin/me", (c) => {
     const s = c.get("staff");
-    return c.json({ id: s.id, name: s.name, email: s.email, role: s.role });
+    return c.json({ id: s.id, name: s.name, email: s.email });
+  });
+
+  /* ---------------- Admin: my account and security ---------------- */
+
+  app.get("/v1/admin/account", async (c) => c.json(await accountOverview(c.get("staff"))));
+
+  app.post("/v1/admin/account/password", async (c) => {
+    const s = c.get("staff");
+    await limitOrThrow(`reauth:${s.id}`, 10, 900, "Too many attempts. Wait 15 minutes.");
+    const body = z.strictObject({ current: z.string().max(200), password: z.string().max(200), code: z.string().trim().max(10).optional() }).parse(await json(c));
+    await changePassword(s, body.current, body.code, body.password, c.get("ip"));
+    return c.json({ ok: true });
+  });
+
+  app.post("/v1/admin/account/sessions/:id/revoke", async (c) => {
+    const s = c.get("staff");
+    const id = z.string().regex(/^[0-9a-f]{16}$/).parse(c.req.param("id"));
+    await revokeSession(s, id, c.get("ip"));
+    return c.json({ ok: true });
+  });
+
+  /** Signs out every device, this one included. */
+  app.post("/v1/admin/account/sessions/revoke-all", async (c) => {
+    await revokeAllSessions(c.get("staff"), c.get("ip"));
+    deleteCookie(c, COOKIES.admin, { path: "/" });
+    return c.json({ ok: true });
   });
 
   app.get("/v1/admin/snapshot", async (c) => c.json(await snapshot(c.get("staff"))));
@@ -346,7 +373,6 @@ export function buildApp() {
 
   app.post("/v1/admin/customers/:id/notes", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "customer_note")) throw forbidden();
     const id = z.uuid().parse(c.req.param("id"));
     const body = z.strictObject({ text: z.string().max(1000) }).parse(await json(c));
     await addCustomerNote(staffActor(s, c.get("ip")), id, body.text);
@@ -362,17 +388,14 @@ export function buildApp() {
   /* ---------------- Admin: email ---------------- */
 
   app.get("/v1/admin/emails", async (c) => {
-    if (!canDo(c.get("staff").role, "view_emails")) throw forbidden();
     return c.json(await emailList(c.req.query("status") ?? "all", c.req.query("q") ?? ""));
   });
   app.get("/v1/admin/emails/:id", async (c) => {
-    if (!canDo(c.get("staff").role, "view_emails")) throw forbidden();
     return c.json(await emailEvents(z.uuid().parse(c.req.param("id"))));
   });
 
   app.post("/v1/admin/emails/:id/resend", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "resend_email")) throw forbidden();
     // Resends the stored email to its stored recipient. Nothing about it can be changed here.
     z.strictObject({}).parse(await json(c));
     const id = await resendEmail(staffActor(s, c.get("ip")), z.uuid().parse(c.req.param("id")));
@@ -380,13 +403,11 @@ export function buildApp() {
   });
 
   app.get("/v1/admin/email-health", async (c) => {
-    if (!canDo(c.get("staff").role, "email_health")) throw forbidden();
     return c.json(await emailHealth());
   });
 
   app.post("/v1/admin/email-health/check", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "email_health")) throw forbidden();
     const r = await checkSmtp();
     await activity(pool, staffActor(s, c.get("ip")), "email.smtp_check", undefined, { ok: r.ok, code: r.ok ? undefined : r.code });
     return c.json(r);
@@ -399,28 +420,23 @@ export function buildApp() {
 
   app.post("/v1/admin/products/:slug/price", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "manage_prices")) throw forbidden();
     requireRecentSignIn(s);
     const slug = z.string().regex(/^[a-z0-9-]{2,60}$/).parse(c.req.param("slug"));
     return c.json(await changePrice(staffActor(s, c.get("ip")), slug, priceChangeInput.parse(await json(c))));
   });
   app.get("/v1/admin/products/price-history", async (c) => {
-    if (!canDo(c.get("staff").role, "manage_prices")) throw forbidden();
     return c.json({ history: await priceHistory() });
   });
   app.get("/v1/admin/coupons", async (c) => {
-    if (!canDo(c.get("staff").role, "manage_discounts")) throw forbidden();
     return c.json({ coupons: await listCoupons() });
   });
   app.post("/v1/admin/coupons", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "manage_discounts")) throw forbidden();
     requireRecentSignIn(s);
     return c.json(await createCoupon(staffActor(s, c.get("ip")), couponInput.parse(await json(c))), 201);
   });
   app.post("/v1/admin/coupons/:code/active", async (c) => {
     const s = c.get("staff");
-    if (!canDo(s.role, "manage_discounts")) throw forbidden();
     requireRecentSignIn(s);
     const body = z.strictObject({ active: z.boolean() }).parse(await json(c));
     await setCouponActive(staffActor(s, c.get("ip")), c.req.param("code"), body.active);

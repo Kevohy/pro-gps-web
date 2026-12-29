@@ -1,8 +1,8 @@
-// Development and test data ONLY. Creates staff accounts with a shared development password.
+// Development and test data ONLY. Creates the administrator with a development password.
 // Refuses to run unless the database is on this computer and its name ends in _dev or _test,
 // so it can never touch real business records.
 //   npm run seed:dev -w @protrack/api
-import { createStaff } from "../src/auth.ts";
+import { saveAdmin } from "../src/auth.ts";
 import { config } from "../src/config.ts";
 import { pool } from "../src/db.ts";
 import { migrate } from "../src/migrate.ts";
@@ -10,14 +10,7 @@ import { migrate } from "../src/migrate.ts";
 /** Development-only password. Never use it anywhere else. */
 export const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || "protrack-dev-2026";
 
-export const DEV_STAFF = [
-  { email: "owner@dev.protrack.test", name: "Dev Owner", role: "super_admin" },
-  { email: "sales@dev.protrack.test", name: "Dev Sales", role: "sales_admin" },
-  { email: "finance@dev.protrack.test", name: "Dev Finance", role: "finance" },
-  { email: "support@dev.protrack.test", name: "Dev Support", role: "support" },
-  { email: "tech1@dev.protrack.test", name: "Test Technician One", role: "technician" },
-  { email: "tech2@dev.protrack.test", name: "Test Technician Two", role: "technician" },
-];
+export const DEV_ADMIN = { email: "owner@dev.protrack.test", name: "Dev Owner" };
 
 export function assertDevDatabase() {
   const u = new URL(config.databaseUrl);
@@ -32,8 +25,8 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, "/")}` || proc
   try {
     assertDevDatabase();
     await migrate();
-    for (const s of DEV_STAFF) await createStaff({ ...s, password: DEV_PASSWORD });
-    console.log(`Seeded ${DEV_STAFF.length} development staff accounts (see scripts/dev-seed.ts).`);
+    await saveAdmin({ ...DEV_ADMIN, password: DEV_PASSWORD });
+    console.log(`Seeded the development administrator ${DEV_ADMIN.email} (see scripts/dev-seed.ts).`);
   } catch (e) {
     console.error((e as Error).message);
     process.exitCode = 1;

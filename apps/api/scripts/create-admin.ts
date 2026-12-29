@@ -1,11 +1,12 @@
-// Creates or updates a staff account. No default accounts exist: run this once per person.
-//   npm run admin:create -w @protrack/api -- --email you@protrackgps.co.ke --name "Your Name" --role super_admin
-// Inside the container:  node scripts/create-admin.ts --email ... --name ... --role ...
+// Creates THE administrator (there is only one), or resets its password (account recovery).
+// Once the administrator exists, any other email is refused: no second account can be made.
+//   npm run admin:create -w @protrack/api -- --email you@protrackgps.co.ke --name "Your Name"
+// Inside the API container:  node scripts/create-admin.ts --email ... --name ...
 // The password is typed in (hidden), never passed on the command line, so it stays out of shell history.
 // Add --generate to have a strong password made for you and shown once.
 import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline";
-import { createStaff } from "../src/auth.ts";
+import { saveAdmin } from "../src/auth.ts";
 import { pool } from "../src/db.ts";
 import { migrate } from "../src/migrate.ts";
 
@@ -27,9 +28,8 @@ function askHidden(question: string): Promise<string> {
 
 const email = arg("email");
 const name = arg("name");
-const role = arg("role") ?? "support";
 if (!email || !name) {
-  console.error('Usage: --email you@example.com --name "Full Name" --role super_admin|sales_admin|finance|support|technician [--generate]');
+  console.error('Usage: --email you@example.com --name "Full Name" [--generate]');
   process.exit(1);
 }
 
@@ -41,13 +41,14 @@ if (process.argv.includes("--generate")) {
   const again = await askHidden("Type it again: ");
   if (password !== again) { console.error("The passwords do not match."); process.exit(1); }
 } else {
-  password = (await new Promise<string>((r) => { let d = ""; process.stdin.on("data", (x) => (d += x)); process.stdin.on("end", () => r(d)); })).trim();
+  // Piped in: the first line is the password.
+  password = (await new Promise<string>((r) => { let d = ""; process.stdin.on("data", (x) => (d += x)); process.stdin.on("end", () => r(d)); })).split(/\r?\n/)[0]!.trim();
 }
 
 try {
   await migrate(() => {});
-  await createStaff({ email, name, role, password });
-  console.log(`Saved ${role} account for ${email}. Any older sessions for this account were signed out.`);
+  const r = await saveAdmin({ email, name, password });
+  console.log(r.created ? `Created the administrator account for ${email}.` : `Password reset for ${email}. Every device was signed out.`);
   if (process.argv.includes("--generate")) console.log(`Password (shown once, store it in your password manager): ${password}`);
 } catch (e) {
   console.error(`Could not save the account: ${(e as Error).message}`);

@@ -2,24 +2,27 @@ import { mailDir } from "./setup.ts";
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildApp } from "../src/app.ts";
-import { createStaff } from "../src/auth.ts";
+import { hashPassword, saveAdmin } from "../src/auth.ts";
 import { pool } from "../src/db.ts";
 import { migrate } from "../src/migrate.ts";
 import { addDays, nairobiToday } from "../src/util.ts";
 
 export { mailDir, pool };
 export const ORIGIN = "http://localhost:3007";
-/** Synthetic password for the test staff accounts below. */
+/** Synthetic password for the test accounts below. */
 export const STAFF_PASSWORD = "test-only-password-2026";
+/** The one administrator. */
 export const STAFF = {
-  owner: { email: "owner@test.protrack.test", name: "Test Owner", role: "super_admin" },
+  owner: { email: "owner@test.protrack.test", name: "Test Owner" },
+} as const;
+export type StaffKey = keyof typeof STAFF;
+/** Accounts from before the single-admin console (other roles). Kept in the data, never able to sign in. */
+export const LEGACY_STAFF = {
   sales: { email: "sales@test.protrack.test", name: "Test Sales", role: "sales_admin" },
   finance: { email: "finance@test.protrack.test", name: "Test Finance", role: "finance" },
   support: { email: "support@test.protrack.test", name: "Test Support", role: "support" },
   tech1: { email: "tech1@test.protrack.test", name: "Test Tech One", role: "technician" },
-  tech2: { email: "tech2@test.protrack.test", name: "Test Tech Two", role: "technician" },
 } as const;
-export type StaffKey = keyof typeof STAFF;
 
 const app = buildApp();
 
@@ -27,7 +30,10 @@ const app = buildApp();
 export async function resetDb() {
   await pool.query("drop schema if exists public cascade; create schema public;");
   await migrate(() => {});
-  for (const s of Object.values(STAFF)) await createStaff({ ...s, password: STAFF_PASSWORD });
+  await saveAdmin({ ...STAFF.owner, password: STAFF_PASSWORD });
+  const hash = await hashPassword(STAFF_PASSWORD);
+  for (const s of Object.values(LEGACY_STAFF))
+    await pool.query("insert into staff_users (email, name, role, password_hash) values ($1,$2,$3,$4)", [s.email, s.name, s.role, hash]);
   clearMail();
   setMailFailure(null);
 }

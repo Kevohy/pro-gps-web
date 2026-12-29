@@ -4,8 +4,8 @@ import { activity, type Actor } from "./records.ts";
 import { bad, notFound } from "./util.ts";
 
 /*
- * Catalogue changes by administrators. The route checks the role (manage_prices /
- * manage_discounts) and a recent sign-in first. Every change is recorded with the
+ * Catalogue changes by administrators. The route checks the administrator session and a
+ * recent sign-in first. Every change is recorded with the
  * old and new values. Existing orders keep the prices they were placed at.
  */
 

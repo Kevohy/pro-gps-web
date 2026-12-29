@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { runOnce } from "../src/email/worker.ts";
 import { closeEvents } from "../src/events.ts";
-import { bookingBody, bookingId, Client, day, emailJobs, mails, orderBody, orderId, pool, resetDb, staffClient, staffId } from "./helpers.ts";
+import { bookingBody, bookingId, Client, day, emailJobs, mails, orderBody, orderId, pool, resetDb, staffClient } from "./helpers.ts";
 
 before(resetDb);
 after(async () => { await closeEvents(); await pool.end(); });
@@ -42,36 +42,21 @@ describe("booking an installation", () => {
     assert.equal((await new Client().post("/v1/bookings", bookingBody({ preferred: { date: day(120), slot: "morning" } }))).status, 400);
   });
 
-  test("a technician cannot be double-booked in one slot", async () => {
-    const support = await staffClient("support");
-    const t1 = await staffId("tech1");
+  test("the administrator confirms a booking; technician fields are refused", async () => {
+    const owner = await staffClient("owner");
     const a = await bookingId(ref);
-    const confirm = await act(support, "bookings", a, "confirm", { technicianId: t1 });
+    // There are no technician accounts any more: a technician id is not accepted.
+    const legacy = (await pool.query("select id from staff_users where role = 'technician' limit 1")).rows[0].id;
+    assert.equal((await act(owner, "bookings", a, "confirm", { technicianId: legacy })).status, 400);
+    assert.equal((await act(owner, "bookings", a, "assign_technician", {})).status, 409);
+    const confirm = await act(owner, "bookings", a, "confirm");
     assert.equal(confirm.status, 200, confirm.text);
-
-    const other = await new Client().post("/v1/bookings", bookingBody({ customer: { name: "Other Booker", phone: "0712000099", email: "other@example.com" } }));
-    assert.equal(other.status, 201);
-    const b = await bookingId(other.json.reference);
-    const clash = await act(support, "bookings", b, "confirm", { technicianId: t1 });
-    assert.equal(clash.status, 409);
-    assert.equal(clash.json.error, "technician_busy");
-    // Nothing from the refused action was kept.
-    const row = (await pool.query("select status, technician_id from bookings where id = $1", [b])).rows[0];
-    assert.equal(row.status, "requested");
-    assert.equal(row.technician_id, null);
-    // Another technician is fine.
-    assert.equal((await act(support, "bookings", b, "confirm", { technicianId: await staffId("tech2") })).status, 200);
-  });
-
-  test("a technician cannot confirm bookings", async () => {
-    const r = await new Client().post("/v1/bookings", bookingBody({ customer: { name: "Third", phone: "0712000098", email: "third@example.com" }, preferred: { date: day(5), slot: "afternoon" } }));
-    const tech = await staffClient("tech1");
-    assert.equal((await act(tech, "bookings", await bookingId(r.json.reference), "confirm")).status, 403);
+    assert.equal((await pool.query("select status, technician_id from bookings where id = $1", [a])).rows[0].status, "confirmed");
   });
 });
 
 describe("order and booking statuses stay in step (test 3)", () => {
-  test("confirming, assigning and completing a linked booking updates the order", async () => {
+  test("confirming, starting and completing a linked booking updates the order", async () => {
     const order = await new Client().post("/v1/orders", orderBody({ customer: { name: "Linked", phone: "0712000050", email: "linked@example.com" } }));
     const oId = await orderId(order.json.reference);
     const bk = await new Client().post("/v1/bookings", bookingBody({
@@ -88,17 +73,9 @@ describe("order and booking statuses stay in step (test 3)", () => {
     let o = (await pool.query("select status, installation_status from orders where id = $1", [oId])).rows[0];
     assert.equal(o.installation_status, "scheduled");
 
-    assert.equal((await act(owner, "bookings", bId, "assign_technician", { technicianId: await staffId("tech1") })).status, 200);
-    o = (await pool.query("select installation_status from orders where id = $1", [oId])).rows[0];
-    assert.equal(o.installation_status, "technician_assigned");
-
-    // Only the assigned technician (tech1) may start or complete the job.
-    const tech2 = await staffClient("tech2");
-    assert.equal((await act(tech2, "bookings", bId, "start")).status, 403, "another technician is refused");
-    assert.equal((await act(tech2, "orders", oId, "add_note", { note: "Not my job" })).status, 403);
-    const tech = await staffClient("tech1");
-    assert.equal((await act(tech, "bookings", bId, "start")).status, 200);
-    const done = await act(tech, "bookings", bId, "complete");
+    // The administrator starts and completes the job (no technician account is needed).
+    assert.equal((await act(owner, "bookings", bId, "start")).status, 200);
+    const done = await act(owner, "bookings", bId, "complete");
     assert.equal(done.status, 200, done.text);
     const b = (await pool.query("select status from bookings where id = $1", [bId])).rows[0];
     o = (await pool.query("select installation_status from orders where id = $1", [oId])).rows[0];
@@ -108,7 +85,6 @@ describe("order and booking statuses stay in step (test 3)", () => {
     // Each real change queued one customer email; none were queued twice.
     const cats = (await emailJobs("booking_id = $1 and audience = 'customer'", [bId])).map((j) => j.category);
     assert.ok(cats.includes("booking_confirmed"), cats.join(","));
-    assert.ok(cats.includes("technician_assigned"), cats.join(","));
     assert.ok(cats.includes("installation_completed"), cats.join(","));
     assert.equal(cats.length, new Set(cats).size);
   });

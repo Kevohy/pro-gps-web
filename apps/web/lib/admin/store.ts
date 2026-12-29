@@ -156,6 +156,10 @@ export const adminService = {
     await api("admin/logout", { body: {} });
     set({ data: null, signedOut: true });
   },
+  /** The server ended this session (signed out everywhere, or expired): go to the sign-in page. */
+  endSession() {
+    set({ data: null, signedOut: true });
+  },
 };
 
 /* ---------------- Local display preferences (no personal data) ---------------- */
@@ -212,5 +216,3 @@ export const notificationTypes: Record<string, string> = {
 
 /** Name of a staff member by id, from the snapshot the page is showing. */
 export const staffName = (id?: string | null) => (id ? state.data?.staff.find((s) => s.id === id)?.name : undefined);
-/** Active technicians, from the snapshot the page is showing. */
-export const technicians = () => state.data?.staff.filter((s) => s.role === "technician" && s.active) ?? [];

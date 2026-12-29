@@ -52,7 +52,8 @@ export const config = {
   /** Origins allowed to send admin requests (the console). Default: ALLOWED_ORIGINS. */
   adminOrigins: list(env.ADMIN_ORIGINS).length ? list(env.ADMIN_ORIGINS) : list(env.ALLOWED_ORIGINS).length ? list(env.ALLOWED_ORIGINS) : [trimSlash(env.PUBLIC_SITE_URL || "http://localhost:3007")],
   /** Roles that must use a second sign-in step (authenticator app). */
-  mfaRequiredRoles: list(env.MFA_REQUIRED_ROLES ?? (isProd ? "super_admin,finance" : "")),
+  /** Two-step sign-in is required for the administrator in production (MFA_REQUIRED=0 turns it off). */
+  mfaRequired: (env.MFA_REQUIRED || (isProd ? "1" : "0")) === "1",
   /** Minutes after signing in during which sensitive actions need no password re-entry. */
   reauthMinutes: Number(env.REAUTH_MINUTES || 10),
 

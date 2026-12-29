@@ -1,6 +1,5 @@
 import { config, mailProblems } from "./config.ts";
 import { one, pool, q } from "./db.ts";
-import { canDo, permissionsFor, type Role } from "./domain.ts";
 import { adminBookings } from "./bookings.ts";
 import { adminOrders, emailSummary } from "./orders.ts";
 import { activity, type Actor } from "./records.ts";
@@ -12,33 +11,27 @@ type Row = Record<string, any>;
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
-/** Everything the admin console shows, read straight from the database. */
 /**
- * Everything the console shows, cut to the role (least privilege): technicians get
- * only the jobs assigned to them and those customers; only roles allowed to see the
- * audit log get it. The browser never decides what it may see.
+ * Everything the console shows, read straight from the database. Only the administrator
+ * reaches this (the /v1/admin session check), so it is the full picture.
  */
 export async function snapshot(me: StaffSession) {
-  const tech = me.role === "technician";
-  const allCustomers = canDo(me.role, "view_customers");
   const [staff, orders, bookings, notifications, act] = await Promise.all([
-    q<Row>(pool, `select id, name, role, active from staff_users order by name`),
-    tech ? adminOrders(pool, me.role, `exists (select 1 from bookings bb where bb.order_id = o.id and bb.technician_id = $1)`, [me.id]) : adminOrders(pool, me.role),
-    tech ? adminBookings(pool, me.role, `b.technician_id = $1`, [me.id]) : adminBookings(pool, me.role),
-    tech ? Promise.resolve([] as Row[]) : q<Row>(pool, `select n.*, (r.staff_id is not null) as read from admin_notifications n
+    // Names only, to show who did what on older records (former staff accounts cannot sign in).
+    q<Row>(pool, `select id, name from staff_users order by name`),
+    adminOrders(pool),
+    adminBookings(pool),
+    q<Row>(pool, `select n.*, (r.staff_id is not null) as read from admin_notifications n
                     left join admin_notification_reads r on r.notification_id = n.id and r.staff_id = $1
                    order by n.created_at desc limit 200`, [me.id]),
-    canDo(me.role, "view_audit") ? q<Row>(pool, `select * from activity_log order by id desc limit 300`) : Promise.resolve([] as Row[]),
+    q<Row>(pool, `select * from activity_log order by id desc limit 300`),
   ]);
-  const customerIds = [...new Set([...orders.map((o) => (o as Row).customerId), ...bookings.map((b) => (b as Row).customerId)].filter(Boolean))];
-  const customers = allCustomers
-    ? await q<Row>(pool, `select * from customers order by created_at desc limit 2000`)
-    : await q<Row>(pool, `select * from customers where id = any($1::uuid[])`, [customerIds]);
-  const custNotes = allCustomers ? await q<Row>(pool, `select * from internal_notes where entity_type = 'customer' order by id desc`) : [];
+  const customers = await q<Row>(pool, `select * from customers order by created_at desc limit 2000`);
+  const custNotes = await q<Row>(pool, `select * from internal_notes where entity_type = 'customer' order by id desc`);
   return {
     generatedAt: new Date().toISOString(),
-    me: { id: me.id, name: me.name, email: me.email, role: me.role, initials: initials(me.name), permissions: permissionsFor(me.role) },
-    staff: staff.map((s) => ({ id: s.id, name: s.name, role: s.role, active: s.active, initials: initials(s.name) })),
+    me: { id: me.id, name: me.name, email: me.email, initials: initials(me.name) },
+    staff: staff.map((s) => ({ id: s.id, name: s.name })),
     orders,
     bookings,
     customers: customers.map((c) => ({
@@ -192,4 +185,3 @@ export function templatePreview(category: string) {
   return render(category as Category, sample(category as Category));
 }
 
-export type { Role };
